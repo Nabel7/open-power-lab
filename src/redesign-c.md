@@ -145,8 +145,8 @@ const newsDay = (k) => new Date(`${k}T00:00Z`).toLocaleDateString("en-IE", {day:
   <div class="streaks" aria-hidden="true">${streakCanvas}</div>
   <div class="page-head">
     <h1>Market intelligence for the all-island electricity market</h1>
-    <p class="lede">Independent analysis of how much wind the grid turns down, what batteries earn, and where prices are heading, for Ireland and Northern Ireland.</p>
-    <p class="trust">Built from SEMO, SEMOpx and EirGrid's public data · checked against official figures · updated daily</p>
+    <p class="lede">We track how much wind the grid turns down, what storage earns and where prices are heading across Ireland and Northern Ireland, so owners, developers and traders can act on it.</p>
+    <p class="trust">Sources: SEMO, SEMOpx and EirGrid · reconciled against official figures · refreshed daily</p>
     <div class="meta">${streakNote}</div>
   </div>
   <aside class="hero-news">
@@ -283,7 +283,7 @@ if (latestNews.length) {
 
 <div class="contact" id="note">
   <div><b>The I-SEM market note</b><p>A short weekly read on Irish electricity: prices, wind turned down, batteries and the news that moved the market.</p></div>
-  <div><b>Need data for your farm or project?</b><p>Custom figures, historical data and briefings. <a href="mailto:hello@example.com">Get in touch →</a></p></div>
+  <div><b>Need data for your farm or project?</b><p>We prepare custom figures, historical data and briefings for owners, developers and investors. <a href="mailto:hello@example.com">Talk to us →</a></p></div>
 </div>
 
 <div class="section">
