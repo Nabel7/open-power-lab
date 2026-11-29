@@ -127,12 +127,35 @@ farmSearch.querySelector("input").addEventListener("change", (event) => {
 });
 ```
 
-<div class="page-head hero-intro">
+```js
+// News beside the introduction: the newest items, or marked samples until there are any.
+const SAMPLES = [
+  {topic: "Grid", date: "2026-11-27", headline: "Sample: EirGrid publishes its winter outlook", source: "Sample"},
+  {topic: "Storage", date: "2026-11-26", headline: "Sample: new battery project gets a grid connection offer", source: "Sample"},
+  {topic: "Policy", date: "2026-11-25", headline: "Sample: regulator consults on network tariffs for 2027", source: "Sample"},
+  {topic: "Interconnectors", date: "2026-11-24", headline: "Sample: Celtic Interconnector construction update", source: "Sample"}
+];
+const heroNews = newest(news.items).slice(0, 4);
+const shownNews = heroNews.length ? heroNews : SAMPLES;
+const newsDay = (k) => new Date(`${k}T00:00Z`).toLocaleDateString("en-IE", {day: "numeric", month: "short", timeZone: "UTC"});
+```
+
+<div class="hero-intro hero-grid">
   <div class="streaks" aria-hidden="true">${streakCanvas}</div>
-  <h1>Independent data on Ireland's power market</h1>
-  <p class="lede">How much wind the grid turns down, what batteries earn, and where prices are heading, for Ireland and Northern Ireland.</p>
-  <p class="trust">Built from SEMO, SEMOpx and EirGrid's public data · checked against official figures · updated daily</p>
-  <div class="meta">${streakNote}</div>
+  <div class="page-head">
+    <h1>Market intelligence for the all-island electricity market</h1>
+    <p class="lede">Independent analysis of how much wind the grid turns down, what batteries earn, and where prices are heading, for Ireland and Northern Ireland.</p>
+    <p class="trust">Built from SEMO, SEMOpx and EirGrid's public data · checked against official figures · updated daily</p>
+    <div class="meta">${streakNote}</div>
+  </div>
+  <aside class="hero-news">
+    <div class="hero-news-head"><span class="label">Latest news${heroNews.length ? "" : " · samples for layout"}</span><a href="./news/">All news →</a></div>
+    ${shownNews.map((d) => html`<a class="hero-news-item" href=${d.url ?? "./news/"}>
+      <span class="label">${d.topic} · ${newsDay(d.date)}</span>
+      <b>${d.headline}</b>
+    </a>`)}
+    <a class="hero-news-sub" href="#note">Get the weekly I-SEM market note →</a>
+  </aside>
 </div>
 
 <div class="paths">
@@ -257,8 +280,8 @@ if (latestNews.length) {
 ```
 
 
-<div class="contact">
-  <div><b>The monthly dispatch down note</b><p>What the grid turned down, why, and what it cost. One email a month.</p></div>
+<div class="contact" id="note">
+  <div><b>The I-SEM market note</b><p>A short weekly read on Irish electricity: prices, wind turned down, batteries and the news that moved the market.</p></div>
   <div><b>Need data for your farm or project?</b><p>Custom figures, historical data and briefings. <a href="mailto:hello@example.com">Get in touch →</a></p></div>
 </div>
 
@@ -313,6 +336,17 @@ if (latestNews.length) {
 .ledger .spark { justify-self: end; }
 @media (max-width: 760px) { .ledger .line { grid-template-columns: minmax(0, 1fr) auto; } .ledger .d, .ledger .spark { display: none; } }
 
+.hero-grid { position: relative; display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 3rem; align-items: start; padding: 2.5rem 0 2rem; }
+.hero-grid .page-head { padding: 0; }
+.hero-grid > :not(.streaks) { position: relative; }
+.hero-news { background: rgb(255 255 255 / 0.82); backdrop-filter: blur(6px); border-left: 1px solid var(--line); padding: 0 0 0 1.5rem; }
+.hero-news-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.3rem; }
+.hero-news-head a { font-size: 12.5px; color: var(--brand); }
+.hero-news-item { display: block; padding: 0.6rem 0; border-bottom: 1px solid var(--line); color: inherit; text-decoration: none; }
+.hero-news-item b { display: block; color: var(--ink); font-size: 14px; font-weight: 500; line-height: 1.35; margin-top: 0.15rem; }
+.hero-news-item:hover b { color: var(--brand); }
+.hero-news-sub { display: inline-block; margin-top: 0.7rem; font-size: 13px; color: var(--brand); }
+@media (max-width: 900px) { .hero-grid { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; } .hero-news { border-left: 0; padding-left: 0; } }
 .hero-intro .trust { color: var(--ink-faint); font-size: 13px; margin: 0.6rem 0 0; }
 .paths { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 2rem; margin: 0.5rem 0 2.5rem; border-top: 1px solid var(--line); }
 .paths a { display: flex; flex-direction: column; gap: 0.35rem; padding: 1.1rem 0 0.4rem; color: inherit; text-decoration: none; border-top: 2px solid transparent; margin-top: -1px; transition: border-color .2s ease; }
