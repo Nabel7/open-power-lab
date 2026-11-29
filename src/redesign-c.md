@@ -105,7 +105,8 @@ if (wind) {
     wind.speed.map((s) => s[nowHour]),
     wind.direction.map((d) => d[nowHour])
   );
-  const stop = startStreaks(streakCanvas, vectors, {colour: "#0e8fb0"});
+  // Coloured by speed: pale in calm air, through teal, to deep blue in strong wind (m/s at 100 m).
+  const stop = startStreaks(streakCanvas, vectors, {bySpeed: [[0, "#bcdde8"], [4, "#7cc3d8"], [8, "#2aa3c4"], [12, "#0e7fb0"], [16, "#1d4ed8"], [21, "#3b1c8c"]]});
   invalidation.then(stop);
 }
 ```

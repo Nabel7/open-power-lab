@@ -44,7 +44,10 @@ export function windAt(x, y, width, height, vectors) {
  * Start the streaks on `canvas` (which should fill its parent). Returns a function that
  * stops them. `colour` is any CSS colour; `vectors` comes from windVectors.
  */
-export function startStreaks(canvas, vectors, {colour = "#0e8fb0"} = {}) {
+export function startStreaks(canvas, vectors, {colour = "#0e8fb0", bySpeed = null} = {}) {
+  // With `bySpeed` (a list of [m/s, colour], slowest first), each streak takes the colour
+  // of the fastest band its wind reaches: calm air pale, strong wind deep.
+  const bands = bySpeed ?? [[0, colour]];
   const context = canvas.getContext("2d");
   const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   let width = 0;
@@ -77,21 +80,26 @@ export function startStreaks(canvas, vectors, {colour = "#0e8fb0"} = {}) {
     context.fillStyle = "rgb(0 0 0 / 0.06)";
     context.fillRect(0, 0, width, height);
     context.globalCompositeOperation = "source-over";
-    context.strokeStyle = colour;
     context.lineWidth = 1.1;
-    context.beginPath();
+    const paths = bands.map(() => new Path2D());
     for (const p of particles) {
       const wind = windAt(p.x, p.y, width, height, vectors);
       const nx = p.x + wind.east * pace;
       const ny = p.y + wind.south * pace;
-      context.moveTo(p.x, p.y);
-      context.lineTo(nx, ny);
+      const speed = Math.hypot(wind.east, wind.south);
+      let band = 0;
+      while (band + 1 < bands.length && speed >= bands[band + 1][0]) band++;
+      paths[band].moveTo(p.x, p.y);
+      paths[band].lineTo(nx, ny);
       p.x = nx;
       p.y = ny;
       p.age += 1;
       if (p.age > p.life || p.x < -5 || p.x > width + 5 || p.y < -5 || p.y > height + 5) spawn(p);
     }
-    context.stroke();
+    paths.forEach((path, i) => {
+      context.strokeStyle = bands[i][1];
+      context.stroke(path);
+    });
   }
 
   function loop() {
