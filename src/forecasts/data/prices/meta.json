@@ -1,5 +1,5 @@
 {
-  "made": "2026-11-18T11:52Z",
+  "made": "2026-11-29T12:37Z",
   "model": "amazon/chronos-2",
   "context_days": 28,
   "labels": {
@@ -7,6 +7,9 @@
     "chronos2": "Chronos-2, prices only",
     "lightgbm_wind": "LightGBM + wind forecast",
     "lightgbm": "LightGBM, prices only",
+    "lear_wind": "LEAR + wind forecast",
+    "lear": "LEAR, prices only",
+    "average_wind": "Average of the three models + wind",
     "week_average": "Average of the last 7 days",
     "yesterday": "Same time yesterday",
     "last_week": "Same time last week"
@@ -15,6 +18,80 @@
     "train on every day since November 2025": 49.94,
     "forecast the price itself": 43.856
   },
+  "diebold_mariano": [
+    {
+      "test": "year",
+      "better": "chronos2",
+      "worse": "lear",
+      "days": 347,
+      "mean_difference": -3.751,
+      "statistic": -5.391,
+      "p_value": 0.0
+    },
+    {
+      "test": "year",
+      "better": "lear",
+      "worse": "lightgbm",
+      "days": 347,
+      "mean_difference": -5.744,
+      "statistic": -5.864,
+      "p_value": 0.0
+    },
+    {
+      "test": "year",
+      "better": "lear",
+      "worse": "week_average",
+      "days": 347,
+      "mean_difference": -5.281,
+      "statistic": -5.819,
+      "p_value": 0.0
+    },
+    {
+      "test": "wind",
+      "better": "chronos2_wind",
+      "worse": "lear_wind",
+      "days": 70,
+      "mean_difference": -14.693,
+      "statistic": -5.484,
+      "p_value": 0.0
+    },
+    {
+      "test": "wind",
+      "better": "chronos2_wind",
+      "worse": "lightgbm_wind",
+      "days": 70,
+      "mean_difference": -10.323,
+      "statistic": -3.213,
+      "p_value": 0.0007
+    },
+    {
+      "test": "wind",
+      "better": "lightgbm_wind",
+      "worse": "lear_wind",
+      "days": 70,
+      "mean_difference": -4.37,
+      "statistic": -1.158,
+      "p_value": 0.1235
+    },
+    {
+      "test": "wind",
+      "better": "chronos2_wind",
+      "worse": "average_wind",
+      "days": 70,
+      "mean_difference": -3.169,
+      "statistic": -2.421,
+      "p_value": 0.0077
+    },
+    {
+      "test": "wind",
+      "better": "lear_wind",
+      "worse": "week_average",
+      "days": 70,
+      "mean_difference": -15.22,
+      "statistic": -4.766,
+      "p_value": 0.0
+    }
+  ],
   "year": {
     "first_day": "2025-12-06",
     "last_day": "2026-11-17",

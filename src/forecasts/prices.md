@@ -89,6 +89,9 @@ const METHOD_COLOURS = {
   chronos2: "#c4b8ff",
   lightgbm_wind: "#d97706",
   lightgbm: "#f3c78f",
+  lear_wind: "#0e8fb0",
+  lear: "#8fd3e3",
+  average_wind: "#15803d",
   week_average: "var(--ink-faint)",
   yesterday: "#a3abb4",
   last_week: "var(--line-strong)"
@@ -100,6 +103,10 @@ const withWind = score("wind", "chronos2_wind");
 const alone = score("wind", "chronos2");
 const simple = score("wind", "week_average");
 const fitted = score("wind", "lightgbm_wind");
+const benchmark = score("wind", "lear_wind");
+// Diebold-Mariano tests (isem-forecast's evaluate.py): is a gap between two methods bigger than luck?
+const dm = (test, a, b) => meta.diebold_mariano.find((d) => d.test === test && d.better === a && d.worse === b);
+const real = (t) => t.p_value < 0.05;
 const better = 1 - withWind.MAE / alone.MAE;
 const range = (d) => `${longDay(new Date(`${d.first_day}T00:00Z`))} to ${longDay(new Date(`${d.last_day}T00:00Z`))}`;
 
@@ -112,6 +119,26 @@ const days = [...byDay.keys()].sort((a, b) => b - a).map((day) => {
   return {day: new Date(day), ...misses};
 });
 const worst = d3.greatest(days, (d) => d.chronos2_wind);
+
+// The Diebold-Mariano tests as a table: which gaps are bigger than luck.
+function dmTable() {
+  const rows = meta.diebold_mariano.map((d) => ({
+    test: d.test === "wind" ? "With wind" : "Prices only",
+    pair: `${label(d.better)} vs ${label(d.worse)}`,
+    gap: d.mean_difference,
+    p: d.p_value,
+    verdict: d.p_value < 0.05 ? (d.mean_difference < 0 ? "Real: the first is better" : "Real: the second is better") : "Could be luck"
+  }));
+  // A one-sided test: when the first missed by more, the second's lead is tested the other way round.
+  for (const r of rows) if (r.gap > 0) r.p = 1 - r.p, r.verdict = r.p < 0.05 ? "Real: the second is better" : "Could be luck";
+  return Inputs.table(rows, {
+    columns: ["test", "pair", "gap", "p", "verdict"],
+    header: {test: "Test", pair: "Comparison", gap: "Gap per day", p: "p-value", verdict: ""},
+    format: {gap: (v) => `${v > 0 ? "+" : "−"}${eurMwh(Math.abs(v))}`, p: (v) => (v < 0.001 ? "< 0.001" : v.toFixed(3))},
+    layout: "auto",
+    select: false
+  });
+}
 
 // The scores of one test, best first.
 function scoreTable(test) {
@@ -141,7 +168,7 @@ worstButton.onclick = () => {
 ```
 
 ```js
-const order = ["chronos2_wind", "lightgbm_wind", "week_average"];
+const order = ["chronos2_wind", "lightgbm_wind", "lear_wind", "week_average"];
 const theDay = halfhours.filter((d) => +dayOf(d.timestamp_utc) === +chosen.day);
 const lines = order.flatMap((method) => theDay.map((d) => ({time: d.timestamp_utc, method, price: d[method]})));
 ```
@@ -149,9 +176,9 @@ const lines = order.flatMap((method) => theDay.map((d) => ({time: d.timestamp_ut
 <div class="page-head">
   <p class="crumbs">Forecasts / Price forecasts</p>
   <h1>Forecasting tomorrow's prices</h1>
-  <p class="lede">Chronos-2 is a pre-trained AI model for time series, made by Amazon. It hasn't been trained on Irish prices at all. Each day it is shown only what was known before the day-ahead auction, asked for the next day's 48 half-hourly prices, and scored against what happened. Given EirGrid's wind forecast as well, its average miss falls by <strong>${Math.round(better * 100)}%</strong>. Its competitor, LightGBM, is fitted on Irish data alone and refitted every day.</p>
+  <p class="lede">Chronos-2 is a pre-trained AI model for time series, made by Amazon. It hasn't been trained on Irish prices at all. Each day it is shown only what was known before the day-ahead auction, asked for the next day's 48 half-hourly prices, and scored against what happened. Given EirGrid's wind forecast as well, its average miss falls by <strong>${Math.round(better * 100)}%</strong>. Its competitor, LightGBM, is fitted on Irish data alone and refitted every day. Both are measured against LEAR, the field's standard benchmark.</p>
   <div class="meta">
-    <span>Models: Chronos-2 (amazon/chronos-2), ${meta.context_days} days of history; LightGBM, fitted on every day before</span>
+    <span>Models: Chronos-2 (amazon/chronos-2), ${meta.context_days} days of history; LightGBM, fitted on every day before; LEAR, refitted daily</span>
     <span>Scored to ${longDay(new Date(`${meta.wind.last_day}T00:00Z`))}; updated ${irishTime(new Date(meta.made))}</span>
     <span>Open-source models: <a href="https://github.com/Nabel7/isem-forecast">isem-forecast</a></span>
   </div>
@@ -277,11 +304,11 @@ ${recordCard}
         Plot.lineY(lines, {x: "time", y: "price", stroke: "method", strokeWidth: (d) => (d.method === "chronos2_wind" ? 2 : 1.4), strokeDasharray: (d) => (d.method === "week_average" ? "3,3" : null), curve: "step-after"}),
         Plot.lineY(theDay, {x: "timestamp_utc", y: "actual", stroke: "var(--ink)", strokeWidth: 1.6, curve: "step-after"}),
         Plot.ruleY([0], {stroke: "var(--line-strong)"}),
-        Plot.tip(theDay, Plot.pointerX({x: "timestamp_utc", y: "actual", title: (d) => `${irishTime(d.timestamp_utc)}\nActual ${eurMwh(d.actual)}\n${label("chronos2_wind")} ${eurMwh(d.chronos2_wind)} (80%: ${eurMwh(d.chronos2_wind_low)} to ${eurMwh(d.chronos2_wind_high)})\n${label("lightgbm_wind")} ${eurMwh(d.lightgbm_wind)}\n${label("week_average")} ${eurMwh(d.week_average)}\nWind forecast ${d3.format(",.0f")(d.wind_forecast_mw)} MW`}))
+        Plot.tip(theDay, Plot.pointerX({x: "timestamp_utc", y: "actual", title: (d) => `${irishTime(d.timestamp_utc)}\nActual ${eurMwh(d.actual)}\n${label("chronos2_wind")} ${eurMwh(d.chronos2_wind)} (80%: ${eurMwh(d.chronos2_wind_low)} to ${eurMwh(d.chronos2_wind_high)})\n${label("lightgbm_wind")} ${eurMwh(d.lightgbm_wind)}\n${label("lear_wind")} ${eurMwh(d.lear_wind)}\n${label("week_average")} ${eurMwh(d.week_average)}\nWind forecast ${d3.format(",.0f")(d.wind_forecast_mw)} MW`}))
       ]
     })
   )}
-  <p class="label" style="margin-top: 0.4rem;"><span>${key("var(--ink)")}Actual</span><span>${key(COLOURS.price)}${label("chronos2_wind")}: missed by ${eurMwh(chosen.chronos2_wind)}</span><span>${key(METHOD_COLOURS.lightgbm_wind)}${label("lightgbm_wind")}: ${eurMwh(chosen.lightgbm_wind)}</span><span>${key(METHOD_COLOURS.week_average)}${label("week_average")}: ${eurMwh(chosen.week_average)}</span></p>
+  <p class="label" style="margin-top: 0.4rem;"><span>${key("var(--ink)")}Actual</span><span>${key(COLOURS.price)}${label("chronos2_wind")}: missed by ${eurMwh(chosen.chronos2_wind)}</span><span>${key(METHOD_COLOURS.lightgbm_wind)}${label("lightgbm_wind")}: ${eurMwh(chosen.lightgbm_wind)}</span><span>${key(METHOD_COLOURS.lear_wind)}${label("lear_wind")}: ${eurMwh(chosen.lear_wind)}</span><span>${key(METHOD_COLOURS.week_average)}${label("week_average")}: ${eurMwh(chosen.week_average)}</span></p>
   ${resize((width) =>
     Plot.plot({
       width,
@@ -313,7 +340,7 @@ ${recordCard}
         Plot.lineY(daily.filter((d) => order.includes(d.method)), {x: "day", y: "mae", stroke: (d) => METHOD_COLOURS[d.method], z: "method", strokeWidth: (d) => (d.method === "chronos2_wind" ? 2 : 1.3), strokeDasharray: (d) => (d.method === "week_average" ? "3,3" : null)}),
         Plot.ruleX([chosen.day], {stroke: "var(--line-strong)"}),
         Plot.ruleY([0], {stroke: "var(--line-strong)"}),
-        Plot.tip(days, Plot.pointerX({x: "day", y: "chronos2_wind", title: (d) => `${longDay(d.day)}\n${label("chronos2_wind")} ${eurMwh(d.chronos2_wind)}\n${label("lightgbm_wind")} ${eurMwh(d.lightgbm_wind)}\n${label("week_average")} ${eurMwh(d.week_average)}`}))
+        Plot.tip(days, Plot.pointerX({x: "day", y: "chronos2_wind", title: (d) => `${longDay(d.day)}\n${label("chronos2_wind")} ${eurMwh(d.chronos2_wind)}\n${label("lightgbm_wind")} ${eurMwh(d.lightgbm_wind)}\n${label("lear_wind")} ${eurMwh(d.lear_wind)}\n${label("week_average")} ${eurMwh(d.week_average)}`}))
       ]
     })
   )}
@@ -333,7 +360,7 @@ ${recordCard}
   <div class="card">
     <div class="card-head"><span class="label">A year, prices only</span><span class="label">${range(meta.year)}</span></div>
     ${scoreTable("year")}
-    <p class="muted" style="margin-top: 0.5rem;">Both models given nothing but the price history. Starts once LightGBM had a month to learn from. ${meta.year.half_hours.toLocaleString("en-IE")} half-hours.</p>
+    <p class="muted" style="margin-top: 0.5rem;">Every model given nothing but the price history. Starts once LightGBM had a month to learn from. ${meta.year.half_hours.toLocaleString("en-IE")} half-hours.</p>
   </div>
   </div>
 </div>
@@ -350,14 +377,23 @@ ${recordCard}
       x: {type: "utc", label: null, tickFormat: shortMonth},
       y: {label: null, grid: true, domain: [0, d3.max(monthly, (d) => d.mae)]},
       marks: [
-        Plot.lineY(monthly.filter((d) => d.test === "year"), {x: "month", y: "mae", z: "method", stroke: (d) => METHOD_COLOURS[d.method], strokeWidth: (d) => (d.method === "chronos2" || d.method === "lightgbm" ? 2 : 1.3), marker: "circle-stroke"}),
+        Plot.lineY(monthly.filter((d) => d.test === "year"), {x: "month", y: "mae", z: "method", stroke: (d) => METHOD_COLOURS[d.method], strokeWidth: (d) => (["chronos2", "lightgbm", "lear"].includes(d.method) ? 2 : 1.3), marker: "circle-stroke"}),
         Plot.ruleY([0], {stroke: "var(--line-strong)"}),
         Plot.tip(monthly.filter((d) => d.test === "year"), Plot.pointer({x: "month", y: "mae", title: (d) => `${monthName(d.month)}\n${label(d.method)}: ${eurMwh(d.mae)}`}))
       ]
     })
   )}
-  <p class="label" style="margin-top: 0.4rem;">${["chronos2", "lightgbm", "week_average", "yesterday", "last_week"].map((m) => html`<span>${key(METHOD_COLOURS[m])}${label(m)}</span>`)}</p>
-  <p class="muted">On prices alone Chronos-2 was ahead of every other method in every month. LightGBM, with only Irish data to learn from, did no better than the 7-day average over the year. Every method misses most when the price moves for reasons outside the price history, as in October and November 2026.</p>
+  <p class="label" style="margin-top: 0.4rem;">${["chronos2", "lightgbm", "lear", "week_average", "yesterday", "last_week"].map((m) => html`<span>${key(METHOD_COLOURS[m])}${label(m)}</span>`)}</p>
+  <p class="muted">On prices alone Chronos-2 was ahead of every other method in every month. LEAR, the benchmark, came closest, and clearly beat the 7-day average. LightGBM, with only Irish data to learn from, did no better than the 7-day average over the year. Every method misses most when the price moves for reasons outside the price history, as in October and November 2026.</p>
+</div>
+
+<div class="section">
+  <div class="section-head"><h2>Against the standard benchmark</h2><p>Is a gap between two methods real, or could it be luck?</p></div>
+  <div class="card">
+    <p style="margin-top: 0;">LEAR is the model electricity price forecasting measures itself against (Lago, Marcjasz, De Schutter and Weron, <em>Applied Energy</em>, 2021): for each half-hour, a straight-line formula built from the last week's prices and the wind forecast, refitted every day, with a lasso keeping only the inputs that earn their place. With the wind forecast it missed by <strong>${eurMwh(benchmark.MAE)}</strong> on average, against ${eurMwh(withWind.MAE)} for Chronos-2 and ${eurMwh(fitted.MAE)} for LightGBM. Averaging the three models scored ${eurMwh(score("wind", "average_wind").MAE)}: ${score("wind", "average_wind").MAE < withWind.MAE ? "better than" : "no better than"} Chronos-2 alone.</p>
+    ${dmTable()}
+    <p class="muted" style="margin-top: 0.5rem;">The Diebold-Mariano test, the standard check in this field: for each day, the difference between two methods' average miss, and how likely a gap that size would be if neither were really better. A p-value under 0.05 is the usual bar for a real difference. "Gap per day" is the first method's average daily miss minus the second's.</p>
+  </div>
 </div>
 
 <div class="section">
@@ -388,6 +424,11 @@ ${recordCard}
       <h3>LightGBM, fitted on Irish data</h3>
       <p>Hundreds of small decision trees, each correcting the ones before. Every day it is refitted on every day before, from a table of what was known before the auction: the time of day, the weekday, recent prices and the same wind forecast. Its settings were fixed before testing, not tuned on the results.</p>
     </div>
+    <div class="step">
+      <span class="label"><span>6</span><span>The benchmark</span></span>
+      <h3>LEAR, the field's yardstick</h3>
+      <p>A separate formula for each half-hour, weighing the prices 1, 2, 3 and 7 days before, the wind forecast for the day, the day before and the week before, and the weekday. A lasso sets most weights to zero, keeping only the inputs that help. Refitted every day on the last 56 and 84 days (and the last year on prices alone), as the paper sets out, and the forecasts averaged.</p>
+    </div>
   </div>
 </div>
 
@@ -396,7 +437,8 @@ ${recordCard}
   <div class="card">
     <ul style="margin: 0; padding-left: 1.1rem;">
       <li><strong>A short test.</strong> The wind test covers ${meta.wind.days} days, mostly a stormy autumn. A different season could score differently.</li>
-      <li><strong>One competitor, set up once.</strong> LightGBM's set-up was chosen in advance. Two other set-ups were checked on the same days: forecasting the price itself, rather than the change from yesterday's average, scored ${eurMwh(meta.lightgbm_checks["forecast the price itself"])}; training on every day since November 2025 scored ${eurMwh(meta.lightgbm_checks["train on every day since November 2025"])}. Both still behind Chronos-2. A more carefully built model could do better.</li>
+      <li><strong>LEAR is short of history.</strong> The paper fits it on up to four years of data; here it has 56 to 84 days with the wind forecast, and a year on prices alone. With more history it would likely do better.</li>
+      <li><strong>Competitors set up once.</strong> LightGBM's set-up was chosen in advance. Two other set-ups were checked on the same days: forecasting the price itself, rather than the change from yesterday's average, scored ${eurMwh(meta.lightgbm_checks["forecast the price itself"])}; training on every day since November 2025 scored ${eurMwh(meta.lightgbm_checks["train on every day since November 2025"])}. Both still behind Chronos-2. LEAR follows the published set-up, untuned. A more carefully built model could do better.</li>
       <li><strong>LightGBM's ranges are much too narrow.</strong> Only ${percent(fitted.inside_range * 100)} of prices landed inside its 80% range: with a few weeks of data, its 10% and 90% models are too sure of themselves.</li>
       <li><strong>Peeking makes little difference here.</strong> Given EirGrid's later, revised wind forecast instead, which no trader had at auction time, it would have scored ${eurMwh(meta.wind.peeking_mae)}, only a little better than ${eurMwh(withWind.MAE)}. The forecast from the morning before was already close to the final one.</li>
       <li><strong>Gaps.</strong> When no forecast came out on the morning before (${meta.wind.fallback_versions.map((d) => shortDay(new Date(`${d.day}T00:00Z`))).join(", ") || "never, so far"}), the newest earlier one is used.</li>
