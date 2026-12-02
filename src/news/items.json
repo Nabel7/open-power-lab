@@ -1,4 +1,95 @@
 {
-  "updated_utc": null,
-  "items": []
+  "updated_utc": "2026-12-02T20:01:25Z",
+  "items": [
+    {
+      "id": "2026-12-02-ni-fuel-security-licence-changes",
+      "date": "2026-12-02",
+      "topic": "Policy",
+      "headline": "Utility Regulator proposes Northern Ireland generators must hold secondary fuel",
+      "summary": "Generators able to burn a second fuel would need a switching agreement with SONI and minimum stocks. SONI's licence reporting on secondary fuel would also tighten. Consultation open.",
+      "source": "Utility Regulator",
+      "url": "https://www.uregni.gov.uk/news-centre/consultation-proposed-licence-modifications-following-review-fuel-security-arrangements",
+      "added_utc": "2026-12-02T20:01:25Z"
+    },
+    {
+      "id": "2026-12-01-eirgrid-wicklow-500m",
+      "date": "2026-12-01",
+      "topic": "Grid",
+      "headline": "EirGrid plans €500m of grid investment in Wicklow over ten years",
+      "summary": "The 13-project programme includes new substations at Ballybeg and Arklow and a line up-voltage between Arklow and Carrickmines. EirGrid says Wicklow's network risks reaching its capacity limit.",
+      "source": "EirGrid",
+      "url": "https://www.eirgrid.ie/news/eirgrid-announces-eu500000000-investment-wicklow-infrastructure",
+      "added_utc": "2026-12-02T20:01:25Z"
+    },
+    {
+      "id": "2026-11-27-coolnabacky-substation-energised",
+      "date": "2026-11-27",
+      "topic": "Grid",
+      "headline": "New 110 kV Coolnabacky substation in Laois energised",
+      "summary": "The substation is part of the Laois-Kilkenny reinforcement. A 400 kV substation alongside it is on track for energisation in 2027, adding capacity for renewables and demand.",
+      "source": "EirGrid",
+      "url": "https://www.eirgrid.ie/news/eirgrid-marks-significant-milestone-part-laois-kilkenny-grid-reinforcement",
+      "added_utc": "2026-12-02T20:01:25Z"
+    },
+    {
+      "id": "2026-11-27-ards-battery-storage-licence",
+      "date": "2026-11-27",
+      "topic": "Storage",
+      "headline": "Generation licence proposed for battery storage site in Newtownards",
+      "summary": "The Utility Regulator gave notice of its intent to license Ards Battery Storage Limited for a battery system at Ballyharry Business Park, Newtownards. The notice opens a consultation.",
+      "source": "Utility Regulator",
+      "url": "https://www.uregni.gov.uk/news-centre/consultation-proposed-electricity-generation-licence-ards-battery-storage-limited",
+      "added_utc": "2026-12-02T20:01:25Z"
+    },
+    {
+      "id": "2026-11-26-ress-6-provisional-results",
+      "date": "2026-11-26",
+      "topic": "Policy",
+      "headline": "Provisional results published for RESS 6 onshore wind and solar auction",
+      "summary": "EirGrid, as auction administrator, reported the provisional results. RESS 6 is the first round to weigh resilience and system support as well as price.",
+      "source": "EirGrid",
+      "url": "https://www.eirgrid.ie/news/provisional-results-sixth-renewable-electricity-support-scheme-ress-6-auction-published",
+      "added_utc": "2026-12-02T20:01:25Z"
+    },
+    {
+      "id": "2026-11-24-south-coast-offshore-grid-consultation",
+      "date": "2026-11-24",
+      "topic": "Grid",
+      "headline": "Consultation on grid for south-coast offshore wind closes 8 December",
+      "summary": "EirGrid is asking for views on cable routes and substation zones in Cork and Wexford. The first stage serves Tonn Nua, about 900 MW of offshore wind.",
+      "source": "EirGrid",
+      "url": "https://www.eirgrid.ie/news/deadline-approaching-public-consultation-grid-infrastructure-offshore-wind-irelands-south",
+      "added_utc": "2026-12-02T20:01:25Z"
+    },
+    {
+      "id": "2026-11-23-batteries-energy-delivered-up-175pc",
+      "date": "2026-11-23",
+      "topic": "Storage",
+      "headline": "Batteries delivered 175% more energy to the grid in first year of new dispatch rules",
+      "summary": "Between 13 Nov 2025 and 3 Nov 2026 batteries met 2.7% of evening-peak demand on average, against 1.1% a year earlier. Peak output hit 520 MW on 31 Jan 2026.",
+      "source": "EirGrid",
+      "url": "https://www.eirgrid.ie/news/batteries-deliver-275-times-much-energy-all-island-electricity-grid-following-successful-first",
+      "added_utc": "2026-12-02T20:01:25Z"
+    },
+    {
+      "id": "2026-11-19-heron-storage-derry-licence",
+      "date": "2026-11-19",
+      "topic": "Storage",
+      "headline": "Generation licence proposed for Heron Storage battery site in Derry",
+      "summary": "The Utility Regulator gave notice of its intent to license Heron Storage Limited for a battery system at Springtown Industrial Estate, Derry. The notice opens a consultation.",
+      "source": "Utility Regulator",
+      "url": "https://www.uregni.gov.uk/news-centre/consultation-proposed-electricity-generation-licence-heron-storage-limited",
+      "added_utc": "2026-12-02T20:01:25Z"
+    },
+    {
+      "id": "2026-11-11-synchronous-condenser-licence-decision",
+      "date": "2026-11-11",
+      "topic": "Policy",
+      "headline": "Northern Ireland sets licence form for synchronous condensers",
+      "summary": "The Utility Regulator decided to proceed with the modified licence for synchronous condenser operators in the SEM, changing only minor wording.",
+      "source": "Utility Regulator",
+      "url": "https://www.uregni.gov.uk/news-centre/decision-proposed-form-electricity-generation-licence-synchronous-condensers-published",
+      "added_utc": "2026-12-02T20:01:25Z"
+    }
+  ]
 }
