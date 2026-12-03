@@ -1,6 +1,16 @@
 {
-  "updated_utc": "2026-12-02T20:01:25Z",
+  "updated_utc": "2026-12-03T06:20:00Z",
   "items": [
+    {
+      "id": "2026-12-02-ni-mcr-1178-rejected",
+      "date": "2026-12-02",
+      "topic": "Market",
+      "headline": "Utility Regulator rejects Northern Ireland rule on de-energising vacant premises",
+      "summary": "The proposed market change would have let suppliers and NIE Networks disconnect premises with no electricity use for six months after a customer left. Six consultation responses were received.",
+      "source": "Utility Regulator",
+      "url": "https://www.uregni.gov.uk/news-centre/decision-market-change-request-mcr-1178",
+      "added_utc": "2026-12-03T06:20:00Z"
+    },
     {
       "id": "2026-12-02-ni-fuel-security-licence-changes",
       "date": "2026-12-02",
