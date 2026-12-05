@@ -78,6 +78,18 @@ const record = [
   ...Object.fromEntries(LIVE_ORDER.map((m) => [m, missOf(f.day, m)])),
   link: f.day
 }));
+// Days with no forecast saved at all (every run missed the cut-off): listed, so nothing is
+// silently left out, but not counted.
+{
+  // Only between the days this build knows about, so a build that lags never shows a gap.
+  const saved = new Set(record.map((f) => +f.day));
+  const known = liveMeta.forecasts.map((f) => asDay(f.day));
+  const first = d3.min(known), last = d3.max(known);
+  if (first) for (const day of d3.utcDays(first, last)) if (!saved.has(+day))
+    record.push({day, made: null, in_time: false, can_count: false, status: "No forecast saved: not counted", link: null});
+  record.sort((a, b) => b.day - a.day);
+}
+const missedDays = record.filter((f) => f.made == null).length;
 const counted = liveMeta.days_counted;
 const firstInTime = record.filter((f) => f.can_count).at(-1);
 ```
@@ -106,7 +118,6 @@ const fitted = score("wind", "lightgbm_wind");
 const benchmark = score("wind", "lear_wind");
 // Diebold-Mariano tests (isem-forecast's evaluate.py): is a gap between two methods bigger than luck?
 const dm = (test, a, b) => meta.diebold_mariano.find((d) => d.test === test && d.better === a && d.worse === b);
-const real = (t) => t.p_value < 0.05;
 const better = 1 - withWind.MAE / alone.MAE;
 const range = (d) => `${longDay(new Date(`${d.first_day}T00:00Z`))} to ${longDay(new Date(`${d.last_day}T00:00Z`))}`;
 
@@ -120,17 +131,40 @@ const days = [...byDay.keys()].sort((a, b) => b - a).map((day) => {
 });
 const worst = d3.greatest(days, (d) => d.chronos2_wind);
 
-// The Diebold-Mariano tests as a table: which gaps are bigger than luck.
+// The Diebold-Mariano tests as a table: is each gap bigger than luck? One-sided: is the
+// method with the smaller average miss really better? For the wind test the p-value allows
+// for one day's luck carrying into the next (Newey-West, as isem-forecast's evaluate.py),
+// worked out here from each day's miss; the year test's daily misses aren't published, so
+// its rows keep the simpler p-value, which treats days as independent.
+const normalBelow = (z) => {
+  // Standard normal CDF (Abramowitz and Stegun 7.1.26), accurate to about 1e-7.
+  const t = 1 / (1 + 0.3275911 * Math.abs(z) / Math.SQRT2);
+  const erf = 1 - t * (0.254829592 + t * (-0.284496736 + t * (1.421413741 + t * (-1.453152027 + t * 1.061405429)))) * Math.exp(-(z * z) / 2);
+  return z >= 0 ? (1 + erf) / 2 : (1 - erf) / 2;
+};
+function neweyWestP(a, b) {
+  const x = days.map((d) => d[a] - d[b]).filter(Number.isFinite);
+  const n = x.length;
+  const mean = d3.mean(x);
+  const c = x.map((v) => v - mean);
+  const lags = Math.floor(4 * (n / 100) ** (2 / 9));
+  const gamma = (k) => d3.sum(c.slice(k), (v, i) => v * c[i]) / n;
+  let variance = gamma(0);
+  for (let k = 1; k <= lags; k++) variance += 2 * (1 - k / (lags + 1)) * gamma(k);
+  return normalBelow(-Math.abs(mean) / Math.sqrt(variance / n));
+}
 function dmTable() {
-  const rows = meta.diebold_mariano.map((d) => ({
-    test: d.test === "wind" ? "With wind" : "Prices only",
-    pair: `${label(d.better)} vs ${label(d.worse)}`,
-    gap: d.mean_difference,
-    p: d.p_value,
-    verdict: d.p_value < 0.05 ? (d.mean_difference < 0 ? "Real: the first is better" : "Real: the second is better") : "Could be luck"
-  }));
-  // A one-sided test: when the first missed by more, the second's lead is tested the other way round.
-  for (const r of rows) if (r.gap > 0) r.p = 1 - r.p, r.verdict = r.p < 0.05 ? "Real: the second is better" : "Could be luck";
+  const rows = meta.diebold_mariano.map((d) => {
+    const first = d.mean_difference <= 0 ? d.better : d.worse;
+    const p = d.test === "wind" ? neweyWestP(d.better, d.worse) : Math.min(d.p_value, 1 - d.p_value);
+    return {
+      test: d.test === "wind" ? "With wind" : "Prices only, year",
+      pair: `${label(d.better)} vs ${label(d.worse)}`,
+      gap: d.mean_difference,
+      p,
+      verdict: p < 0.05 ? `Unlikely to be luck: ${label(first)} is better` : "Could be luck"
+    };
+  });
   return Inputs.table(rows, {
     columns: ["test", "pair", "gap", "p", "verdict"],
     header: {test: "Test", pair: "Comparison", gap: "Gap per day", p: "p-value", verdict: ""},
@@ -238,11 +272,11 @@ const recordCard = record.length ? html`<div class="card" style="margin-top: 0.7
       header: {day: "Day", made: "Made (Irish time)", status: "", chronos2_wind: "Chronos-2", lightgbm_wind: "LightGBM", week_average: "7-day average", link: ""},
       format: {
         day: (d) => d3.utcFormat("%a %-d %b")(d),
-        made: (d) => irishTime(d),
+        made: (d) => (d ? irishTime(d) : "–"),
         chronos2_wind: eurMwh,
         lightgbm_wind: eurMwh,
         week_average: eurMwh,
-        link: (day) => html`<a href=${savedAt(day)}>saved</a>`
+        link: (day) => (day ? html`<a href=${savedAt(day)}>saved</a>` : "")
       },
       layout: "auto",
       select: false
@@ -251,7 +285,8 @@ const recordCard = record.length ? html`<div class="card" style="margin-top: 0.7
 ```
 
 <div class="section first">
-  <div class="section-head"><h2>The live record</h2><p>Every night, before the 09:00 UTC cut-off, the next day's forecast is saved to <a href="https://github.com/Nabel7/isem-live-forecasts">a public repository</a>, where it can't be changed afterwards: each commit shows when it was saved. Each day is scored against SEMO's prices once SEMO publishes them, the morning after.</p></div>
+  <div class="section-head"><h2>The live record</h2><p>Every night, well before the 09:00 UTC cut-off, the next day's forecast is saved to <a href="https://github.com/Nabel7/isem-live-forecasts">a public repository</a>, where it can't be changed afterwards: each commit shows when it was saved. Each day is scored against SEMO's prices once SEMO publishes them, the morning after.</p>
+  <p class="muted">Not quite like for like with the back-tests below. The live forecast is made overnight, so the wind forecast it uses is usually EirGrid's from about 18:00 two days before the delivery day; the back-tests use the version out by 09:00 the day before, which is a little more accurate. ${missedDays ? `Days when no forecast was saved in time are listed below and not counted (${missedDays} so far).` : ""}</p></div>
 
 ${newestCard}
 
@@ -392,7 +427,7 @@ ${recordCard}
   <div class="card">
     <p style="margin-top: 0;">LEAR is the model electricity price forecasting measures itself against (Lago, Marcjasz, De Schutter and Weron, <em>Applied Energy</em>, 2021): for each half-hour, a straight-line formula built from the last week's prices and the wind forecast, refitted every day, with a lasso keeping only the inputs that earn their place. With the wind forecast it missed by <strong>${eurMwh(benchmark.MAE)}</strong> on average, against ${eurMwh(withWind.MAE)} for Chronos-2 and ${eurMwh(fitted.MAE)} for LightGBM. Averaging the three models scored ${eurMwh(score("wind", "average_wind").MAE)}: ${score("wind", "average_wind").MAE < withWind.MAE ? "better than" : "no better than"} Chronos-2 alone.</p>
     ${dmTable()}
-    <p class="muted" style="margin-top: 0.5rem;">The Diebold-Mariano test, the standard check in this field: for each day, the difference between two methods' average miss, and how likely a gap that size would be if neither were really better. A p-value under 0.05 is the usual bar for a real difference. "Gap per day" is the first method's average daily miss minus the second's.</p>
+    <p class="muted" style="margin-top: 0.5rem;">The Diebold-Mariano test, the standard check in this field: for each day, the difference between two methods' average miss, and how likely a gap that size would be if neither were really better. The p-values are one-sided (is the method with the smaller miss really better?), and for the wind test they allow for good and bad days coming in runs (Newey-West); the year test's rows treat days as independent. Under 0.05 is the usual bar, but with eight comparisons a value near it is weak evidence on its own. "Gap per day" is the first method's average daily miss minus the second's. "Average of the three models" is the half-hour-by-half-hour average of the Chronos-2, LightGBM and LEAR forecasts, all with wind.</p>
   </div>
 </div>
 

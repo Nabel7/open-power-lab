@@ -55,7 +55,8 @@ export const monthName = d3.utcFormat("%B %Y");
 export const shortMonth = d3.utcFormat("%b %Y");
 export const dayName = d3.utcFormat("%-d %b");
 
-export const percent = (x) => `${d3.format(".1f")(x)}%`;
+// "–" when there is nothing to divide (e.g. a farm with no output yet).
+export const percent = (x) => (x == null || !Number.isFinite(x) ? "–" : `${d3.format(".1f")(x)}%`);
 export const gwh = (mwh) => `${d3.format(",.0f")(mwh / 1000)} GWh`;
 export const euros = (eur) =>
   Math.abs(eur) >= 1e6

@@ -1,0 +1,65 @@
+// Finishes every built page's <head> after `observable build`, for things Framework's
+// config can't set per page:
+// - the page's language (en-IE), for screen readers and translation;
+// - pinch-zoom allowed (Framework's default viewport has maximum-scale=1, which blocks it);
+// - each wind farm page titled with the farm's name, not the template's "Wind farm";
+// - share-card tags: the page's own title, its address, and the picture
+//   (static/share-card.png, made by scripts/brand/share-card.mjs).
+//
+// Run with: node scripts/head.mjs   (the site build does this after building)
+
+import {readFileSync, writeFileSync} from "node:fs";
+import {join} from "node:path";
+import {SITE_URL, pageUrl, pages} from "./sitemap.mjs";
+
+const SITE = "Open Power Lab";
+const FARMS = "src/generation/dispatch-down/data/farms.csv";
+
+// farm_id -> {name, technology}, from the farms table (one row per unit).
+export function farmNames(csv) {
+  const [head, ...lines] = csv.trim().split("\n");
+  const cols = head.split(",");
+  const at = (name) => cols.indexOf(name);
+  const farms = new Map();
+  for (const line of lines) {
+    const cells = line.match(/("([^"]|"")*"|[^,]*)(,|$)/g).map((c) => c.replace(/,$/, "").replace(/^"|"$/g, "").replace(/""/g, '"'));
+    const id = cells[at("farm_id")];
+    if (!farms.has(id)) farms.set(id, {name: cells[at("farm_name")] || cells[at("unit")], technology: cells[at("technology")]});
+  }
+  return farms;
+}
+
+const escape = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+// The finished head for one page's HTML.
+export function finish(html, file, farms = new Map(), base = SITE_URL) {
+  const farm = file.match(/^generation\/dispatch-down\/farms\/([^/]+)\.html$/)?.[1];
+  if (farm && farm !== "index" && farms.has(farm)) {
+    // As the page itself sets it once loaded.
+    html = html.replace(/<title>[^<]*<\/title>/, `<title>${escape(`${farms.get(farm).name} | Dispatch down | ${SITE}`)}</title>`);
+  }
+  const title = html.match(/<title>([^<]*)<\/title>/)?.[1] ?? SITE;
+  const url = pageUrl(file, base);
+  const card =
+    `<meta property="og:url" content="${url}">` +
+    `<meta property="og:image" content="${base}share-card.png">` +
+    `<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">` +
+    `<meta name="twitter:card" content="summary_large_image">` +
+    `<link rel="canonical" href="${url}">`;
+  return html
+    .replace(/<html>/, '<html lang="en-IE">')
+    .replace(/, maximum-scale=1/, "")
+    .replace(/<meta property="og:title" content="[^"]*">/, `<meta property="og:title" content="${title}">`)
+    .replace(/<\/head>/, `${card}\n</head>`);
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  const dist = "dist";
+  const farms = farmNames(readFileSync(FARMS, "utf8"));
+  const files = pages(dist);
+  for (const file of files) {
+    const path = join(dist, file);
+    writeFileSync(path, finish(readFileSync(path, "utf8"), file, farms));
+  }
+  console.log(`Finished the head of ${files.length} pages`);
+}

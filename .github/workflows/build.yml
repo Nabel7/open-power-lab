@@ -96,6 +96,7 @@ jobs:
           npx observable build
           cp -R static/. dist/      # files served as they are, e.g. Google's verification file
           node scripts/sitemap.mjs  # dist/sitemap.xml: every page, for search engines
+          node scripts/head.mjs     # each page's head: language, zoom, share card, farm titles
 
       - name: Say what was built
         run: |
