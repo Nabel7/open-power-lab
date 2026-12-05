@@ -19,8 +19,9 @@ SEMO's half-hourly prices once SEMO has published them all, as in the back-tests
 | meta.json      | every forecast's details (when made, which inputs), and the totals  |
 
 A day counts towards the score when its forecast was made by the cut-off and every
-method gave a forecast, so that all are scored on the same half-hours. Late days are
-still shown, marked late.
+method in CORE gave a forecast, so that all are scored on the same half-hours. Late days
+are still shown, marked late. A method added later (TimesFM 2.5, from 7 Dec 2026) is
+scored only over the counted days it has a forecast for, and its `days` says how many.
 """
 
 import json
@@ -35,8 +36,9 @@ OUT = Path(__file__).resolve().parent.parent / "src" / "forecasts" / "data" / "l
 LIVE = Path(os.environ.get("ISEM_LIVE_FORECASTS", "~/Developer/isem-live-forecasts")).expanduser()
 REPOSITORY = "https://github.com/Nabel7/isem-live-forecasts"
 
-METHODS = ["chronos2_wind", "lightgbm_wind", "yesterday", "week_average"]
-RANGED = ["chronos2_wind", "lightgbm_wind"]  # the two that give an 80% range
+CORE = ["chronos2_wind", "lightgbm_wind", "yesterday", "week_average"]  # since the start
+METHODS = ["chronos2_wind", "timesfm25_wind", "lightgbm_wind", "yesterday", "week_average"]
+RANGED = ["chronos2_wind", "timesfm25_wind", "lightgbm_wind"]  # the three that give an 80% range
 BAR = "week_average"  # the bar to beat, as on the rest of the page
 TOO_FEW_DAYS = 30  # below this the page says the record is too short to judge
 
@@ -82,17 +84,20 @@ def score(halfhours: pd.DataFrame, details: list[dict]) -> tuple[pd.DataFrame, p
         if table["actual"].isna().any():
             status[day] = "waiting"  # SEMO hasn't published the whole day yet
             continue
-        complete = table[METHODS].notna().all().all()
+        complete = table[CORE].notna().all().all()
         counts = bool(info[day]["in_time"] and complete)
         status[day] = "scored" if counts else ("late" if not info[day]["in_time"] else "incomplete")
         for m in METHODS:
+            has = table[m].notna().all()  # a method added later has nothing on earlier days
             miss = (table[m] - table["actual"]).abs()
             inside = (
                 ((table[f"{m}_low"] <= table["actual"]) & (table["actual"] <= table[f"{m}_high"])).mean()
-                if m in RANGED and table[f"{m}_low"].notna().all()
+                if m in RANGED and has and table[f"{m}_low"].notna().all()
                 else None
             )
-            rows.append({"day": day, "method": m, "mae": miss.mean(), "inside_range": inside, "counted": counts})
+            rows.append(
+                {"day": day, "method": m, "mae": miss.mean() if has else None, "inside_range": inside, "counted": counts}
+            )
         if counts:
             counted_days.append(table)
     days = pd.DataFrame(rows, columns=DAY_COLUMNS)
@@ -102,18 +107,22 @@ def score(halfhours: pd.DataFrame, details: list[dict]) -> tuple[pd.DataFrame, p
         counted = pd.concat(counted_days)
         by_day = days[days["counted"]].pivot(index="day", columns="method", values="mae")
         for m in METHODS:
+            days_with = by_day.index[by_day[m].notna()] if m in by_day else []
+            if not len(days_with):
+                continue  # a method added later, with no counted day yet
+            mine = counted[counted["day"].isin(days_with)]
             inside = (
-                ((counted[f"{m}_low"] <= counted["actual"]) & (counted["actual"] <= counted[f"{m}_high"])).mean()
+                ((mine[f"{m}_low"] <= mine["actual"]) & (mine["actual"] <= mine[f"{m}_high"])).mean()
                 if m in RANGED
                 else None
             )
             totals.append(
                 {
                     "method": m,
-                    "MAE": (counted[m] - counted["actual"]).abs().mean(),
+                    "MAE": (mine[m] - mine["actual"]).abs().mean(),
                     "inside_range": inside,
                     "days_beaten": None if m == BAR else int((by_day[m] < by_day[BAR]).sum()),
-                    "days": len(by_day),
+                    "days": len(days_with),
                 }
             )
     scores = pd.DataFrame(totals, columns=SCORE_COLUMNS).astype({"days_beaten": "Int64", "days": "Int64"})

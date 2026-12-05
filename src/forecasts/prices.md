@@ -32,7 +32,9 @@ const fetched = await fetchForecast(irishDay(1), (text) => d3.csvParse(text, d3.
 
 ```js
 const isoDay = (d) => (d instanceof Date ? d.toISOString().slice(0, 10) : String(d));
-const LIVE_ORDER = ["chronos2_wind", "lightgbm_wind", "week_average"];
+const LIVE_ORDER = ["chronos2_wind", "timesfm25_wind", "lightgbm_wind", "week_average"];
+// TimesFM 2.5 joined the live forecast on 7 Dec 2026; days before have no forecast from it.
+const TIMESFM_FROM = "2026-12-07";
 
 // The newest forecast: tomorrow's if it has been saved, otherwise the newest in the build.
 const newest = (() => {
@@ -104,11 +106,14 @@ const METHOD_COLOURS = {
   lear_wind: "#0e8fb0",
   lear: "#8fd3e3",
   average_wind: "#15803d",
+  timesfm25_wind: "#be185d",
   week_average: "var(--ink-faint)",
   yesterday: "#a3abb4",
   last_week: "var(--line-strong)"
 };
-const label = (method) => meta.labels[method];
+// The back-tests' names, plus those of methods only in the live record so far.
+const LIVE_LABELS = {timesfm25_wind: "TimesFM 2.5 + wind forecast"};
+const label = (method) => meta.labels[method] ?? LIVE_LABELS[method];
 const score = (test, method) => scores.find((d) => d.test === test && d.method === method);
 
 const withWind = score("wind", "chronos2_wind");
@@ -220,6 +225,9 @@ const lines = order.flatMap((method) => theDay.map((d) => ({time: d.timestamp_ut
 
 ```js
 // The live record's three cards.
+const newestMethods = LIVE_ORDER.filter((m) => newestRows.some((d) => d[m] != null));
+// Methods scored over fewer days than the rest (added later): their own count is shown.
+const fewerDays = liveScores.filter((d) => d.days < counted);
 const newestCard = newest ? html`<div class="card">
     <div class="card-head">
       <span class="label">${[relativeDay(newest.info.day), longDay(asDay(newest.info.day))].filter(Boolean).join(", ")}</span>
@@ -235,19 +243,19 @@ const newestCard = newest ? html`<div class="card">
         y: {label: null, grid: true},
         marks: [
           Plot.areaY(newestRows, {x: "timestamp_utc", y1: "chronos2_wind_low", y2: "chronos2_wind_high", fill: COLOURS.price, fillOpacity: 0.15, curve: "step-after"}),
-          ...LIVE_ORDER.map((m) => Plot.lineY(newestRows, {x: "timestamp_utc", y: m, stroke: METHOD_COLOURS[m], strokeWidth: m === "chronos2_wind" ? 2 : 1.4, strokeDasharray: m === "week_average" ? "3,3" : null, curve: "step-after"})),
+          ...newestMethods.map((m) => Plot.lineY(newestRows, {x: "timestamp_utc", y: m, stroke: METHOD_COLOURS[m], strokeWidth: m === "chronos2_wind" ? 2 : 1.4, strokeDasharray: m === "week_average" ? "3,3" : null, curve: "step-after"})),
           Plot.lineY(newestRows, {x: "timestamp_utc", y: "actual", stroke: "var(--ink)", strokeWidth: 1.6, curve: "step-after"}),
-          Plot.tip(newestRows, Plot.pointerX({x: "timestamp_utc", y: (d) => d.chronos2_wind ?? d.week_average, title: (d) => [irishTime(d.timestamp_utc), d.actual != null ? `Result ${eurMwh(d.actual)}` : null, `${label("chronos2_wind")} ${eurMwh(d.chronos2_wind)} (80%: ${eurMwh(d.chronos2_wind_low)} to ${eurMwh(d.chronos2_wind_high)})`, `${label("lightgbm_wind")} ${eurMwh(d.lightgbm_wind)}`, `${label("week_average")} ${eurMwh(d.week_average)}`, `${label("yesterday")} ${eurMwh(d.yesterday)}`].filter(Boolean).join("\n")}))
+          Plot.tip(newestRows, Plot.pointerX({x: "timestamp_utc", y: (d) => d.chronos2_wind ?? d.week_average, title: (d) => [irishTime(d.timestamp_utc), d.actual != null ? `Result ${eurMwh(d.actual)}` : null, `${label("chronos2_wind")} ${eurMwh(d.chronos2_wind)} (80%: ${eurMwh(d.chronos2_wind_low)} to ${eurMwh(d.chronos2_wind_high)})`, d.timesfm25_wind != null ? `${label("timesfm25_wind")} ${eurMwh(d.timesfm25_wind)} (80%: ${eurMwh(d.timesfm25_wind_low)} to ${eurMwh(d.timesfm25_wind_high)})` : null, `${label("lightgbm_wind")} ${eurMwh(d.lightgbm_wind)}`, `${label("week_average")} ${eurMwh(d.week_average)}`, `${label("yesterday")} ${eurMwh(d.yesterday)}`].filter(Boolean).join("\n")}))
         ]
       })
     )}
-    <p class="label" style="margin-top: 0.4rem;">${resultFrom ? html`<span>${key("var(--ink)")}Result${resultFrom === "entsoe" ? ", hourly from ENTSO-E" : ""}</span>` : ""}${LIVE_ORDER.map((m) => html`<span>${key(METHOD_COLOURS[m])}${label(m)}${resultFrom === "semo" ? `: missed by ${eurMwh(missOf(newest.info.day, m))}` : ""}</span>`)}</p>
+    <p class="label" style="margin-top: 0.4rem;">${resultFrom ? html`<span>${key("var(--ink)")}Result${resultFrom === "entsoe" ? ", hourly from ENTSO-E" : ""}</span>` : ""}${newestMethods.map((m) => html`<span>${key(METHOD_COLOURS[m])}${label(m)}${resultFrom === "semo" ? `: missed by ${eurMwh(missOf(newest.info.day, m))}` : ""}</span>`)}</p>
     <p class="muted" style="margin-top: 0.4rem;">${resultFrom === "semo"
       ? "Scored against SEMO's half-hourly prices."
       : resultFrom === "entsoe"
       ? "The auction result is in: hourly prices from ENTSO-E for now. The day is scored once SEMO publishes its half-hours, the morning after."
       : "The day-ahead auction closes at 11:00 Irish time; the result is drawn in once the site has it, and the day is scored once SEMO publishes its half-hours, the morning after."} ${noWind(newest.info)
-      ? "No wind forecast for this day had been published by the cut-off, so the two wind models gave no forecast and the day won't count; the 7-day average is still shown."
+      ? "No wind forecast for this day had been published by the cut-off, so the wind models gave no forecast and the day won't count; the 7-day average is still shown."
       : (newest.info.wind_source ?? "SEMO").startsWith("ENTSO-E")
       ? `Shaded: Chronos-2's 80% range. Wind forecast used: ENTSO-E's${newest.info.wind_source.includes("estimated") ? " (Northern Ireland's estimated from Ireland's)" : ""}, first seen ${irishTime(new Date(newest.info.wind_forecast_published_utc))}, because SEMO hadn't published EirGrid's in time. The day still counts.`
       : `Shaded: Chronos-2's 80% range. Wind forecast used: EirGrid's, published ${irishTime(new Date(newest.info.wind_forecast_published_utc))}.`}</p>
@@ -258,10 +266,11 @@ const scoreCard = html`<div class="card" style="margin-top: 0.75rem;">
     ${counted ? Inputs.table(liveScores, {
       columns: ["method", "MAE", "inside_range", "days_beaten"],
       header: {method: "Method", MAE: "Average miss", inside_range: "Inside 80% range", days_beaten: `Days better than the ${label(liveMeta.bar).toLowerCase()}`},
-      format: {method: label, MAE: eurMwh, inside_range: (v) => (v == null ? "" : percent(v * 100)), days_beaten: (v) => (v == null ? "" : `${v} of ${counted}`)},
+      format: {method: label, MAE: eurMwh, inside_range: (v) => (v == null ? "" : percent(v * 100)), days_beaten: (v, i, rows) => (v == null ? "" : `${v} of ${rows[i].days}`)},
       layout: "auto",
       select: false
     }) : html`<p class="muted" style="margin: 0;">${firstInTime ? `The first day forecast in time, ${longDay(firstInTime.day)}, is scored once SEMO publishes its prices, the morning after.` : "Nothing to score yet: no forecast so far was made in time with every method."}</p>`}
+    ${fewerDays.length ? html`<p class="muted" style="margin-top: 0.5rem;">${fewerDays.map((d) => `${label(d.method)} joined on ${longDay(asDay(TIMESFM_FROM))}: scored over its ${d.days} day${d.days === 1 ? "" : "s"} only.`).join(" ")}</p>` : ""}
     ${counted && counted < liveMeta.too_few_days ? html`<p class="muted" style="margin-top: 0.5rem;">Only ${counted} day${counted === 1 ? "" : "s"}: too few to judge yet. The back-tests below cover ${meta.wind.days}. Scored the same way: the average miss over the same half-hours for every method.</p>` : ""}
   </div>`;
 
@@ -269,11 +278,12 @@ const recordCard = record.length ? html`<div class="card" style="margin-top: 0.7
     <div class="card-head"><span class="label">Every forecast</span><span class="label">Average miss, €/MWh</span></div>
     ${Inputs.table(record, {
       columns: ["day", "made", "status", ...LIVE_ORDER, "link"],
-      header: {day: "Day", made: "Made (Irish time)", status: "", chronos2_wind: "Chronos-2", lightgbm_wind: "LightGBM", week_average: "7-day average", link: ""},
+      header: {day: "Day", made: "Made (Irish time)", status: "", chronos2_wind: "Chronos-2", timesfm25_wind: "TimesFM 2.5", lightgbm_wind: "LightGBM", week_average: "7-day average", link: ""},
       format: {
         day: (d) => d3.utcFormat("%a %-d %b")(d),
         made: (d) => (d ? irishTime(d) : "–"),
         chronos2_wind: eurMwh,
+        timesfm25_wind: eurMwh,
         lightgbm_wind: eurMwh,
         week_average: eurMwh,
         link: (day) => (day ? html`<a href=${savedAt(day)}>saved</a>` : "")
@@ -285,7 +295,7 @@ const recordCard = record.length ? html`<div class="card" style="margin-top: 0.7
 ```
 
 <div class="section first">
-  <div class="section-head"><h2>The live record</h2><p>Every night, well before the 09:00 UTC cut-off, the next day's forecast is saved to <a href="https://github.com/Nabel7/isem-live-forecasts">a public repository</a>, where it can't be changed afterwards: each commit shows when it was saved. Each day is scored against SEMO's prices once SEMO publishes them, the morning after.</p></div>
+  <div class="section-head"><h2>The live record</h2><p>Every night, well before the 09:00 UTC cut-off, the next day's forecast is saved to <a href="https://github.com/Nabel7/isem-live-forecasts">a public repository</a>, where it can't be changed afterwards: each commit shows when it was saved. Each day is scored against SEMO's prices once SEMO publishes them, the morning after. From ${longDay(asDay(TIMESFM_FROM))}, Google's TimesFM 2.5, another pre-trained model, is forecast alongside Chronos-2: it was level with Chronos-2 in the wind test.</p></div>
   <p class="muted" style="margin: 0 0 0.75rem;">Not quite like for like with the back-tests below. The live forecast is made overnight, so the wind forecast it uses is usually EirGrid's from about 18:00 two days before the delivery day; the back-tests use the version out by 09:00 the day before, which is a little more accurate. ${missedDays ? `Days when no forecast was saved in time are listed below and not counted (${missedDays} so far).` : ""}</p>
 
 ${newestCard}
