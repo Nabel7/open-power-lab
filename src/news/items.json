@@ -1,6 +1,26 @@
 {
-  "updated_utc": "2026-12-02T20:01:25Z",
+  "updated_utc": "2026-12-04T06:01:53Z",
   "items": [
+    {
+      "id": "2026-12-03-celtic-converter-station-connected",
+      "date": "2026-12-03",
+      "topic": "Grid",
+      "headline": "Celtic Interconnector converter station in Cork connected to the Irish grid",
+      "summary": "EirGrid linked the Ballyadam station, which can now give voltage support before the cable to France is live. The 700 MW link is due in commercial operation in the last quarter of 2028.",
+      "source": "Silicon Republic",
+      "url": "https://www.siliconrepublic.com/machines/celtic-interconnector-supporting-irish-grid-2028-launch-sustainability",
+      "added_utc": "2026-12-04T06:01:53Z"
+    },
+    {
+      "id": "2026-12-02-ni-mcr-1178-rejected",
+      "date": "2026-12-02",
+      "topic": "Market",
+      "headline": "Utility Regulator rejects Northern Ireland rule on de-energising vacant premises",
+      "summary": "The proposed market change would have let suppliers and NIE Networks disconnect premises with no electricity use for six months after a customer left. Six consultation responses were received.",
+      "source": "Utility Regulator",
+      "url": "https://www.uregni.gov.uk/news-centre/decision-market-change-request-mcr-1178",
+      "added_utc": "2026-12-03T06:20:00Z"
+    },
     {
       "id": "2026-12-02-ni-fuel-security-licence-changes",
       "date": "2026-12-02",
