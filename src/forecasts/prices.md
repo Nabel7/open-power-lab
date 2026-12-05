@@ -285,8 +285,8 @@ const recordCard = record.length ? html`<div class="card" style="margin-top: 0.7
 ```
 
 <div class="section first">
-  <div class="section-head"><h2>The live record</h2><p>Every night, well before the 09:00 UTC cut-off, the next day's forecast is saved to <a href="https://github.com/Nabel7/isem-live-forecasts">a public repository</a>, where it can't be changed afterwards: each commit shows when it was saved. Each day is scored against SEMO's prices once SEMO publishes them, the morning after.</p>
-  <p class="muted">Not quite like for like with the back-tests below. The live forecast is made overnight, so the wind forecast it uses is usually EirGrid's from about 18:00 two days before the delivery day; the back-tests use the version out by 09:00 the day before, which is a little more accurate. ${missedDays ? `Days when no forecast was saved in time are listed below and not counted (${missedDays} so far).` : ""}</p></div>
+  <div class="section-head"><h2>The live record</h2><p>Every night, well before the 09:00 UTC cut-off, the next day's forecast is saved to <a href="https://github.com/Nabel7/isem-live-forecasts">a public repository</a>, where it can't be changed afterwards: each commit shows when it was saved. Each day is scored against SEMO's prices once SEMO publishes them, the morning after.</p></div>
+  <p class="muted" style="margin: 0 0 0.75rem;">Not quite like for like with the back-tests below. The live forecast is made overnight, so the wind forecast it uses is usually EirGrid's from about 18:00 two days before the delivery day; the back-tests use the version out by 09:00 the day before, which is a little more accurate. ${missedDays ? `Days when no forecast was saved in time are listed below and not counted (${missedDays} so far).` : ""}</p>
 
 ${newestCard}
 
