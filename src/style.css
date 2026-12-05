@@ -1508,3 +1508,12 @@ body {
   color: var(--ink-faint);
   font-size: 12px;
 }
+
+/* Tables inside cards scroll sideways on narrow screens instead of widening the page. */
+.card {
+  min-width: 0;
+}
+.card form[class^="inputs-"] {
+  max-width: 100%;
+  overflow-x: auto;
+}

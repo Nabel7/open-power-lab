@@ -46,7 +46,9 @@ const ordinal = (n) => {
   <p class="crumbs"><a href="./">← All farms</a></p>
   <p class="eyebrow">${farm.technology === "solar" ? "Solar farm" : "Wind farm"} · ${region}</p>
   <h1>${farm.name}</h1>
-  <p class="lede">From ${period}, <strong>${percent(pct)}</strong> of the energy the ${farm.technology === "solar" ? "sun" : "wind"} allowed here was turned down: ${energy(lost)}, worth about ${euros(value)} at market prices. That's the ${rank === 1 ? "most" : `${ordinal(rank)} most`} of ${byFarm.length} farms.</p>
+  <p class="lede">${Number.isFinite(pct)
+    ? html`From ${period}, <strong>${percent(pct)}</strong> of the energy the ${farm.technology === "solar" ? "sun" : "wind"} allowed here was turned down: ${energy(lost)}, worth about ${euros(value)} at market prices. That's the ${rank === 1 ? "most" : `${ordinal(rank)} most`} of ${byFarm.length} farms.`
+    : html`No output recorded here yet (${period}), so there is nothing to measure. New or recently registered units often start this way.`}</p>
 </div>
 
 <div class="stats">
