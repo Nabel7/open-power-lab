@@ -206,6 +206,6 @@ Inputs.table(months, {
 
 <div class="note" style="margin-top: 2rem;">
 
-**How it works, and its limits.** For each trading day (23:00 to 23:00 Irish time), the simulator tries every way of charging, discharging or resting in each half-hour, at full power, and keeps the most profitable one the battery could physically follow. It starts and ends each day empty. Losses are taken when charging: storing what will later deliver 1 MWh costs 1 ÷ efficiency MWh from the grid. So this is **an upper bound**: it assumes perfect knowledge of the day's prices, day-ahead prices only, no partial power, no fees, no wear, and no income from system services. Real batteries earn less from trading, but also earn in other markets. The calculation has been checked against trying every possible schedule on thousands of small test days.
+**Assumptions.** The optimal schedule for each trading day with perfect foresight of day-ahead prices, at full power, starting and ending each day empty, with losses applied on charging. Intraday, balancing and system-services revenue, fees and degradation are not included.
 
 </div>

@@ -38,11 +38,11 @@ const MENUS = [
     name: "Dispatch down",
     section: "/generation/dispatch-down",
     items: [
-      {title: "Monthly", path: "/generation/dispatch-down/", note: "Wind turned down, why and where, month by month"},
+      {title: "Overview", path: "/generation/dispatch-down/", note: "This week and month by month: how much, why and where"},
       {title: "Since 2016", path: "/generation/dispatch-down/history", note: "Ten years from EirGrid, adjusted for the weather"},
       {title: "Wind farms", path: "/generation/dispatch-down/farms/", note: "Every farm, with its own page"},
       {title: "Farm map", path: "/generation/dispatch-down/map", note: "Where wind is turned down"},
-      {title: "Methods", path: "/generation/dispatch-down/methods", note: "How the figures are made, and how close they are"}
+      {title: "Methodology", path: "/generation/dispatch-down/methods", note: "How we measure it, validated against EirGrid"}
     ]
   },
   {

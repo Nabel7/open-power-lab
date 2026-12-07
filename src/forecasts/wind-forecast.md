@@ -156,7 +156,7 @@ Inputs.table([...monthly].reverse(), {
 ```
 
   </div>
-  <p class="muted" style="margin-top: 0.5rem;">A month at the edges may be partial; "Days" says how many it has. Calmer months have smaller misses in MW simply because there's less wind to get wrong.</p>
+  <p class="muted" style="margin-top: 0.5rem;">Calmer months have smaller misses in MW simply because there's less wind to get wrong.</p>
 </div>
 
 <div class="section">
@@ -165,12 +165,12 @@ Inputs.table([...monthly].reverse(), {
     <div class="step">
       <span class="label"><span>1</span><span>Every version</span></span>
       <h3>Kept as published</h3>
-      <p>SEMO publishes EirGrid's forecast for each wind farm about four times a day, and keeps it online for about 90 days. Every version has been saved since August 2026, with the time it came out.</p>
+      <p>EirGrid revises its forecast for each wind farm about four times a day. We hold every version since August 2026, timestamped as published.</p>
     </div>
     <div class="step">
       <span class="label"><span>2</span><span>The truth</span></span>
       <h3>What the farms could produce</h3>
-      <p>Each forecast is compared with the farms' available power (SEMO's availability, checked against their output as for the dispatch down figures), not with what they produced. Output is lower whenever the grid turns farms down, and that's not the forecast's mistake.</p>
+      <p>Each forecast is compared with the farms' available power, not with what they produced. Output is lower whenever the grid turns farms down, and that's not the forecast's mistake.</p>
     </div>
     <div class="step">
       <span class="label"><span>3</span><span>The auction's forecast</span></span>
@@ -180,20 +180,11 @@ Inputs.table([...monthly].reverse(), {
     <div class="step">
       <span class="label"><span>4</span><span>Like with like</span></span>
       <h3>The same farms on both sides</h3>
-      <p>Only farms with both a forecast and an availability figure are added up: the market's ${meta.farms} wind farms. Smaller farms outside the market have a forecast but no availability, so they're left out.</p>
+      <p>Only farms with both a forecast and an availability figure are added up: the market's ${meta.farms} wind farms.</p>
     </div>
   </div>
 </div>
 
 <div class="section">
-  <div class="section-head"><h2>Read with care</h2></div>
-  <div class="card">
-    <ul style="margin: 0; padding-left: 1.1rem;">
-      <li><strong>Availability is declared by the farms.</strong> It's checked against what they produce when free to run, but it is still the farms' own figure.</li>
-      <li><strong>A short record.</strong> SEMO keeps its per-farm data online for only two or three months, so this starts in September 2026 and grows by a day each day.</li>
-      <li><strong>Hours ahead may be an hour off in summer.</strong> SEMO's publish times aren't labelled with a time zone. That can move a version's hours ahead by an hour; it can't change what it forecast.</li>
-      <li><strong>Gaps.</strong> When no version came out on the morning before (${meta.fallback_versions.map((d) => shortDay(asDay(d.day))).join(", ") || "never, so far"}), the newest earlier one is used.</li>
-    </ul>
-  </div>
   <p class="muted" style="margin-top: 0.6rem;">Updated daily. For how the price moves with this forecast, see <a href="./prices">Price forecasts</a>.</p>
 </div>

@@ -93,7 +93,6 @@ const windStory =
   <p class="lede">EirGrid's own monthly figures since 2016, with a weather adjustment: what each month would have been with normal wind for the time of year. Windy months lose a bigger share, so a windy year makes things look worse than they are, and a calm one hides a real rise.</p>
   <div class="meta">
     <span>EirGrid's figures, January 2016 to ${monthLabel(latest.month)}</span>
-    <span>Wind only, solar left out</span>
     <span>Weather: ERA5 wind at 100 m</span>
   </div>
 </div>
@@ -312,7 +311,6 @@ Inputs.table(years.slice().reverse(), {
       )}
     </div>
   </div>
-  <p class="muted" style="margin-top: 0.75rem;">This page doesn't test why. Lower demand in summer, and grid lines taken out for maintenance in the summer months, are the obvious candidates.</p>
 </div>
 
 ```js
@@ -322,12 +320,8 @@ const ours = tracker.find((d) => d.region === region && d.month.getTime() === la
 
 <div class="note" style="margin-top: 2rem;">
 
-**This page and the monthly tracker.** This page uses EirGrid's published figures, which come out about six weeks after each month. The [monthly pages](./) estimate the latest months sooner, from SEMO's market data, and run higher: ${ours ? html`for ${monthLabel(latest.month)}, ${percent(ours.dispatch_down_pct)} against EirGrid's ${percent(latest.reported_pct)}` : "they count the energy available differently"}. Where they differ, EirGrid's figure is the official one.
+**Weather-adjusted.** Each month is restated at normal wind for the time of year, using a reanalysis-based wind index for the island's wind fleet, so a windy or calm year doesn't hide the underlying trend.
 
-**How the adjustment works.** First, a wind index: hourly ERA5 wind at 100 m at 12 points weighted by where the wind farms are, turned into output with a typical turbine's power curve, giving each month's capacity factor. It uses no EirGrid data. "Normal" is the average for that calendar month over 2000–2025. Then, for constraint and curtailment separately, a model of the share turned down against the month's wind, with an allowance for each year and each calendar month. In plain terms: within the same year and season, how much more is cut when a month is windier? Each month is then moved along that curve from its actual wind to normal wind, keeping everything the wind didn't explain. Whole years are weighted by the energy normal wind would have given.
-
-**How far to trust it.** Within each year and season, the wind explains about ${meta.wind_explains_pct}% of the month-to-month variation; a single month typically misses the fit by about ${meta.typical_monthly_miss_pts} points. The wind index tracks EirGrid's own availability figures closely (a correlation of 0.97, once fleet growth and season are removed). Shuffling the wind between years 2,000 times never produced an effect as strong as the real one. "Underlying" means everything except the wind (grid, fleet, demand, interconnectors, operating rules), and this doesn't separate those. The adjustment assumes a windy month has the same proportional effect every year; if the effect is growing, older years are slightly over- or under-adjusted.
-
-**Sources.** Dispatch down: ${html`<a href=${meta.workbook_url}>${meta.workbook}</a>`}, sheet "Wind & Solar Monthly Detailed", wind only. Weather: ERA5 reanalysis (Copernicus Climate Change Service) via [Open-Meteo](https://open-meteo.com/), CC BY 4.0. The code is in this site's repository (`scripts/export_history.py`).
+**Sources.** Dispatch down: ${html`<a href=${meta.workbook_url}>${meta.workbook}</a>`}, sheet "Wind & Solar Monthly Detailed", wind only. Weather: ERA5 reanalysis (Copernicus Climate Change Service) via [Open-Meteo](https://open-meteo.com/), CC BY 4.0.
 
 </div>
