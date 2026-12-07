@@ -266,8 +266,8 @@ const newsDay = (k) => new Date(`${k}T00:00Z`).toLocaleDateString("en-IE", {day:
 
 
 <div class="contact" id="note">
-  <div><b>The I-SEM market note</b><p>A short weekly read on Irish electricity: prices, wind turned down, batteries and the news that moved the market. <a href="mailto:nabel.spencer@gmail.com?subject=Subscribe%20to%20the%20I-SEM%20market%20note">Sign up by email →</a></p></div>
-  <div><b>Need data for your farm or project?</b><p>We prepare custom figures, historical data and briefings for owners, developers and investors. <a href="mailto:nabel.spencer@gmail.com?subject=Open%20Power%20Lab%20enquiry">Talk to us →</a></p></div>
+  <div><b>The I-SEM market note</b><p>A short weekly read on Irish electricity: prices, wind turned down, batteries and the news that moved the market. <a href="mailto:hello@theopenpowerlab.com?subject=Subscribe%20to%20the%20I-SEM%20market%20note">Sign up by email →</a></p></div>
+  <div><b>Need data for your farm or project?</b><p>We prepare custom figures, historical data and briefings for owners, developers and investors. <a href="mailto:hello@theopenpowerlab.com?subject=Open%20Power%20Lab%20enquiry">Talk to us →</a></p></div>
 </div>
 
 <div class="section">
