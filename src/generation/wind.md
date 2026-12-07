@@ -55,7 +55,6 @@ const months = d3
   <p class="lede">Wind output across the island, its share of demand, and EirGrid's wind forecast against what actually happened.</p>
   <div class="meta">
     <span>Latest reading: ${irishTime(new Date(latest.system_last_utc))}</span>
-    <span>Source: EirGrid Smart Grid Dashboard (15-minute readings, shown as half-hour averages)</span>
   </div>
 </div>
 

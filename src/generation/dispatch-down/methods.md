@@ -152,23 +152,9 @@ Inputs.table(
 
 <p class="label" style="margin-bottom: 0.8rem;">07</p>
 
-## Download the data
+## Data access
 
-The summary files behind this site, free to reuse under the same licence (please keep the credit line):
-
-```js
-const downloads = [
-  [FileAttachment("data/monthly.csv"), "by month and region"],
-  [FileAttachment("data/daily.csv"), "by day and region"],
-  [FileAttachment("data/farms.csv"), "by farm, whole period"],
-  [FileAttachment("data/farm_monthly.csv"), "by farm and month"],
-  [FileAttachment("data/farm_daily.csv"), "by farm and day"],
-  [FileAttachment("data/farm_locations.csv"), "farm positions (from OpenStreetMap, under the ODbL)"]
-];
-display(html`<ul>${downloads.map(([file, what]) => html`<li><a href=${file.href} download=${file.name}>${file.name}</a>: ${what}</li>`)}</ul>`);
-```
-
-Energy is in MWh, values in euros. In the monthly and daily files, `produced_mwh` is all wind generation and `units_produced_mwh` is what the units in SEMO's reports made. Data runs from ${meta.first_day} to ${meta.last_day}.
+The figures behind these pages, by farm, day and half-hour, are part of our data archive. For historical data, custom extracts or a regular feed for your farm or portfolio, [write to us](mailto:hello@theopenpowerlab.com?subject=Dispatch%20down%20data).
 
 </div>
 
@@ -180,6 +166,6 @@ Energy is in MWh, values in euros. In the monthly and daily files, `produced_mwh
 
 Supported by EirGrid Group Data, used under the [EirGrid Group Open Data Licence](https://www.smartgriddashboard.com/ni/open-data-license). Open Power Lab is not affiliated with or endorsed by EirGrid, SONI or SEMO. The data is provided as is, and the figures here are estimates.
 
-Farm positions and the map background are © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors. The farm positions file is available under the [Open Database Licence](https://opendatacommons.org/licenses/odbl/).
+Farm positions and the map background are © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors. The farm positions file, ${html`<a href=${FileAttachment("data/farm_locations.csv").href} download="farm_locations.csv">farm_locations.csv</a>`}, is available under the [Open Database Licence](https://opendatacommons.org/licenses/odbl/).
 
 </div>

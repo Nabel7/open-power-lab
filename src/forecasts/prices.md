@@ -490,5 +490,5 @@ ${recordCard}
       <li><strong>The back-tests are updated by hand</strong>; the live record every day. Not trading advice.</li>
     </ul>
   </div>
-  <p class="muted" style="margin-top: 0.6rem;">Prices: SEMOpx day-ahead results, via SEMO. Wind forecasts: EirGrid's per-farm forecasts (SEMO report BM-012), added up for the island. Download: ${html`<a href=${FileAttachment("data/prices/halfhours.csv").href} download>every half-hour of the wind test</a>`} · ${html`<a href=${FileAttachment("data/prices/scores.csv").href} download>scores</a>`} · ${html`<a href=${FileAttachment("data/prices/monthly.csv").href} download>by month</a>`}</p>
+  <p class="muted" style="margin-top: 0.6rem;">Prices: SEMOpx day-ahead results, via SEMO. Wind forecasts: EirGrid's per-farm forecasts (SEMO report BM-012), added up for the island.</p>
 </div>

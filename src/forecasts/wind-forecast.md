@@ -45,7 +45,6 @@ const theDay = halfhours.filter((d) => +d.day === +chosen.day);
   <div class="meta">
     <span>${meta.days} trading days, ${longDay(asDay(meta.first_day))} to ${longDay(asDay(meta.last_day))}</span>
     <span>The market's ${meta.farms} wind farms</span>
-    <span>Source: EirGrid's per-farm forecasts and SEMO's availability (reports BM-012, BM-101)</span>
   </div>
 </div>
 
@@ -196,5 +195,5 @@ Inputs.table([...monthly].reverse(), {
       <li><strong>Gaps.</strong> When no version came out on the morning before (${meta.fallback_versions.map((d) => shortDay(asDay(d.day))).join(", ") || "never, so far"}), the newest earlier one is used.</li>
     </ul>
   </div>
-  <p class="muted" style="margin-top: 0.6rem;">Updated daily. For how the price moves with this forecast, see <a href="./prices">Price forecasts</a>. Download: ${html`<a href=${FileAttachment("data/wind-forecast/halfhours.csv").href} download>every half-hour</a>`} · ${html`<a href=${FileAttachment("data/wind-forecast/by_hours.csv").href} download>by hours ahead</a>`} · ${html`<a href=${FileAttachment("data/wind-forecast/daily.csv").href} download>by day</a>`}</p>
+  <p class="muted" style="margin-top: 0.6rem;">Updated daily. For how the price moves with this forecast, see <a href="./prices">Price forecasts</a>.</p>
 </div>

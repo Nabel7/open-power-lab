@@ -140,7 +140,6 @@ const newsDay = (k) => new Date(`${k}T00:00Z`).toLocaleDateString("en-IE", {day:
   <div class="page-head">
     <h1>Market intelligence for the all-island electricity market</h1>
     <p class="lede">We track how much wind the grid turns down, what storage earns and where prices are heading across Ireland and Northern Ireland, so owners, developers and traders can act on it.</p>
-    <p class="trust">Sources: SEMO, SEMOpx and EirGrid · reconciled against official figures · refreshed daily</p>
     <div class="meta">${streakNote}</div>
   </div>
   <aside class="hero-news">
@@ -296,8 +295,9 @@ const newsDay = (k) => new Date(`${k}T00:00Z`).toLocaleDateString("en-IE", {day:
       <a href="./tools/battery-simulator">Battery simulator</a>
     </div>
     <div>
-      <p class="label">Data</p>
-      <a href="./data">Datasets, sources and licences</a>
+      <p class="label">About the data</p>
+      <a href="./data">Sources and licences</a>
+      <a href="mailto:hello@theopenpowerlab.com?subject=Data%20access">Data access</a>
     </div>
   </div>
 </div>
