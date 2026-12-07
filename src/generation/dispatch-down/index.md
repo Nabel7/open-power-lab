@@ -13,6 +13,8 @@ const farmMonthly = FileAttachment("data/farm_monthly.csv").csv({typed: true});
 const farmDaily = FileAttachment("data/farm_daily.csv").csv({typed: true});
 const places = FileAttachment("data/farm_locations.csv").csv({typed: true});
 const meta = FileAttachment("data/meta.json").json();
+// The weekly commentary, written by the Dispatch down analyst and merged by hand.
+const commentary = FileAttachment("commentary.json").json();
 const island = FileAttachment("../../data/ireland.json").json(); // outline, from Natural Earth
 ```
 
@@ -106,6 +108,8 @@ const worseThanUsual = farmWeek
   .filter((d) => Number.isFinite(d.usual) && d.available > 200 && d.pct > 30 && d.pct - d.usual >= 15)
   .sort((a, b) => d3.descending(a.pct - a.usual, b.pct - b.usual))
   .slice(0, 5);
+// Show the commentary only while it is about the last fortnight of data.
+const showCommentary = commentary.paragraphs?.length && commentary.week_end && commentary.week_end >= d3.utcFormat("%Y-%m-%d")(d3.utcDay.offset(weekEnd, -7));
 const farmLink = (name, i, data) => html`<a href="./farms/${data[i].id}">${name}</a>`;
 ```
 
@@ -114,6 +118,10 @@ const farmLink = (name, i, data) => html`<a href="./farms/${data[i].id}">${name}
     <p class="eyebrow">This week · ${dayName(weekStart)} to ${dayName(weekEnd)}</p>
     <h1><span class="headline-number">${percent(weekPct)}</span> of Irish wind was turned down in the latest week</h1>
     <p class="lede">That is <strong>${energy(weekLost)}</strong>, worth about <strong>${euros(weekValue)}</strong> at market prices, ${changeText}. About ${d3.format(".0f")(100 * weekConstraint)}% was because the local grid was full. The worst day was ${dayName(worst.day)}, at ${percent(worst.dispatch_down_pct)}${(worst.constraint_mwh >= worst.curtailment_mwh) === (weekConstraint >= 0.5) ? "" : `, mostly because ${worstReason}`}.</p>
+    ${showCommentary ? html`<div class="card" style="margin: 1rem 0 0.6rem; padding: 0.9rem 1.1rem;">
+      <p class="label" style="margin-bottom: 0.4rem;">Our analysis · week to ${dayName(new Date(`${commentary.week_end}T00:00Z`))}</p>
+      ${commentary.paragraphs.map((t) => html`<p style="margin: 0.3rem 0;">${t}</p>`)}
+    </div>` : ""}
     <p class="muted chip-note">Updated with every new day of SEMO data, usually two or three days behind. Latest day: ${dayName(weekEnd)}.</p>
   </div>
 </div>
