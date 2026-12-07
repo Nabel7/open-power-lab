@@ -65,7 +65,7 @@ const ordinal = (n) => {
   <div class="stat">
     <span class="label">Market value</span>
     <span class="value">${euros(value)}</span>
-    <p>The lost energy at day-ahead prices. Not the owners' loss</p>
+    <p>The lost energy at day-ahead prices</p>
   </div>
   <div class="stat">
     <span class="label">Why it was lost</span>
@@ -287,4 +287,4 @@ if (farm.lat != null) {
 }
 ```
 
-<p class="muted">Figures are estimates from SEMO's public data. See <a href="../methods">Methods &amp; data</a>.</p>
+<p class="muted"><a href="../methods">Methodology</a></p>

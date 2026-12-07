@@ -52,7 +52,7 @@ const split = html`<div class="split">
   </div>
   <p>${key(COLOURS.constraint)}Constraint: local grid full<br>
   ${key(COLOURS.curtailment)}Curtailment: too much for the island</p>
-  <p>Less certain than the total. <a href="./methods">Why</a></p>`;
+`;
 ```
 
 ```js
@@ -122,7 +122,7 @@ const farmLink = (name, i, data) => html`<a href="./farms/${data[i].id}">${name}
       <p class="label" style="margin-bottom: 0.4rem;">Our analysis · week to ${dayName(new Date(`${commentary.week_end}T00:00Z`))}</p>
       ${commentary.paragraphs.map((t) => html`<p style="margin: 0.3rem 0;">${t}</p>`)}
     </div>` : ""}
-    <p class="muted chip-note">Updated with every new day of SEMO data, usually two or three days behind. Latest day: ${dayName(weekEnd)}.</p>
+    <p class="muted chip-note">Latest data: ${dayName(weekEnd)}</p>
   </div>
 </div>
 
@@ -201,8 +201,8 @@ worseThanUsual.length
     <h1>In ${shortMonth}, <span class="headline-number">${percent(all.dispatch_down_pct)}</span> of Irish wind power was turned down</h1>
     <p class="lede">Wind farms were told to produce <strong>${gwh(all.lost_mwh)}</strong> less than the wind allowed, worth about <strong>${euros(all.lost_value_eur)}</strong> at market prices. About ${d3.format(".0f")(100 * constraintShare)}% of it was because the local grid was full.</p>
     ${monthInput}
-    ${all.days_with_data < all.days_in_month
-      ? html`<p class="muted chip-note">Partial month: ${all.days_with_data} of ${all.days_in_month} days have data</p>`
+    ${+month === +allMonths.at(-1).month && all.days_with_data < all.days_in_month
+      ? html`<p class="muted chip-note">Month to date</p>`
       : ""}
   </div>
 </div>
@@ -216,7 +216,7 @@ worseThanUsual.length
   <div class="stat">
     <span class="label">Market value</span>
     <span class="value">${euros(all.lost_value_eur)}</span>
-    <p>The lost energy at day-ahead prices. Not the owners' loss: some is compensated</p>
+    <p>The lost energy at day-ahead prices</p>
   </div>
   <div class="stat">
     <span class="label">Why it was lost</span>
@@ -356,7 +356,7 @@ const byMonth = monthly.filter((d) => d.region !== "ALL" && shownMonths.has(+d.m
         ]
       })
     )}
-    <p class="muted" style="margin-top: 0.75rem;">Months with less than 80% of their days covered are left out. For every month since 2016, from EirGrid's own figures and adjusted for the weather, see <a href="./history">ten years of dispatch down →</a></p>
+    <p class="muted" style="margin-top: 0.75rem;">For every month since 2016, from EirGrid's own figures and adjusted for the weather, see <a href="./history">ten years of dispatch down →</a></p>
   </div>
 </div>
 
@@ -378,6 +378,8 @@ const topFarms = d3
       value: d3.sum(units, (d) => d.lost_value_eur)
     };
   })
+  // Named farms only: SEMO unit codes (GU_...) aren't shown in the tables.
+  .filter((d) => !/^GU_/.test(d.name))
   .sort((a, b) => d3.descending(a.lost, b.lost))
   .slice(0, 10);
 ```
@@ -419,5 +421,5 @@ Inputs.table(topFarms, {
 ```
 
   </div>
-  <p class="muted" style="margin-top: 0.9rem;">${monthName(month)}. The company is the one that sells the farm's output. Data from ${meta.first_day} to ${meta.last_day}${meta.missing_days.length ? `, except ${meta.missing_days.join(", ")} (no SEMO files)` : ""}. Updated ${meta.built_at_utc.slice(0, 10)}.</p>
+  <p class="muted" style="margin-top: 0.9rem;">${monthName(month)}. Company: the supplier that sells the farm's output.</p>
 </div>

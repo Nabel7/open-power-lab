@@ -245,7 +245,6 @@ ${eurMwh(d.price)}/MWh · ${d.source}`}))
       ]
     })
   )}
-  <p class="muted" style="margin-top: 0.5rem;">Clock-change days have 46 or 50 half-hours, so one hour repeats or is missing on those columns.</p>
 </div>
 
 <div class="grid grid-cols-2" style="margin-top: 0.75rem;">
@@ -303,5 +302,5 @@ Inputs.table(months, {
 ```
 
   </div>
-  <p class="muted" style="margin-top: 0.6rem;">Prices in €/MWh. A month at the edge of the range may be partial; "Days" says how many it has.</p>
+  <p class="muted" style="margin-top: 0.6rem;">Prices in €/MWh.</p>
 </div>

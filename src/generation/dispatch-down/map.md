@@ -16,7 +16,7 @@ title: Map
 <div class="page-head">
   <p class="eyebrow">Map · ${monthName(month)}</p>
   <h1>Where wind power is turned down</h1>
-  <p class="lede">Each dot is a wind farm. Bigger dots lost more energy that month; stronger colour means a bigger share of what the wind allowed. Hover or tap a dot for details, and click through to the farm's own page.</p>
+  <p class="lede">Each dot is a wind farm. Bigger dots lost more energy that month; stronger colour means a bigger share of what the wind allowed.</p>
   ${monthInput}
 </div>
 
@@ -164,7 +164,7 @@ Plot.legend({
 ```
 
 <p class="muted">
-${onMap.length} farms on the map, covering ${percent((100 * lostOnMap) / lostTotal)} of the energy lost in ${monthName(month)}. The rest can't be placed yet: mostly suppliers' grouped units with no farm name, plus a few farms not on OpenStreetMap under their SEMO name. Solar farms aren't shown. Units at the same farm (e.g. phases) are combined into one dot. Grey dots lost nothing.
+${onMap.length} wind farms, ${monthName(month)}. Grey dots lost nothing.
 </p>
 
-<p class="muted">Positions come from OpenStreetMap, matched to SEMO's unit names automatically, so a match may occasionally be wrong. See <a href="./methods">Methods &amp; data</a>.</p>
+<p class="muted">Farm positions © OpenStreetMap contributors. <a href="./methods">Methodology</a></p>

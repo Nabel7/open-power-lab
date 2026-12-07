@@ -165,7 +165,7 @@ const newsDay = (k) => new Date(`${k}T00:00Z`).toLocaleDateString("en-IE", {day:
     <h2>The grid turned away <span class="hl">${percent(last12.reported)}</span> of Irish wind: about ${d3.format(",.0f")(lost12)} GWh.</h2>
     <p>That's wind that was there to be generated but was held back, because the local grid was full or the island couldn't take more. With normal weather it would have been ${percent(last12.adjusted)}: most of the recent rise is the wind, not the grid. Every farm has its own page.</p>
     ${farmSearch}
-    <p class="story-links"><a href="./generation/dispatch-down/">This month</a> · <a href="./generation/dispatch-down/history">Ten years</a> · <a href="./generation/dispatch-down/map">Farm map</a> · <a href="./generation/dispatch-down/methods">How we measure it</a></p>
+    <p class="story-links"><a href="./generation/dispatch-down/">This week</a> · <a href="./generation/dispatch-down/history">Ten years</a> · <a href="./generation/dispatch-down/map">Farm map</a> · <a href="./generation/dispatch-down/methods">How we measure it</a></p>
   </div>
   <div class="story-chart">
     ${resize((width) => Plot.plot({
@@ -281,11 +281,11 @@ const newsDay = (k) => new Date(`${k}T00:00Z`).toLocaleDateString("en-IE", {day:
     </div>
     <div>
       <p class="label">Dispatch down</p>
-      <a href="./generation/dispatch-down/">Monthly</a>
+      <a href="./generation/dispatch-down/">Overview</a>
       <a href="./generation/dispatch-down/history">Since 2016</a>
       <a href="./generation/dispatch-down/farms/">Wind farms</a>
       <a href="./generation/dispatch-down/map">Farm map</a>
-      <a href="./generation/dispatch-down/methods">Methods</a>
+      <a href="./generation/dispatch-down/methods">Methodology</a>
     </div>
     <div>
       <p class="label">Forecasts and tools</p>

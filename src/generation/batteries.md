@@ -92,7 +92,7 @@ const operators = d3
   <div class="stat">
     <span class="label">Day-ahead value of their flows</span>
     <span class="value">${euros(value)}</span>
-    <span class="sub">Discharges minus charges, at day-ahead prices. Not their income: see below</span>
+    <span class="sub">Discharges minus charges, at day-ahead prices</span>
   </div>
 </div>
 
@@ -257,11 +257,11 @@ Inputs.table(rows, {
       )}
     </div>
   </div>
-  <p class="muted" style="margin-top: 0.6rem;">The first and last months may be partial. Try the <a href="../tools/battery-simulator">battery simulator</a> to see what a battery could earn with perfect knowledge of these prices.</p>
+  <p class="muted" style="margin-top: 0.6rem;">Try the <a href="../tools/battery-simulator">battery simulator</a> to see what a battery could earn with perfect knowledge of these prices.</p>
 </div>
 
 <div class="note" style="margin-top: 2rem;">
 
-**What this shows, and doesn't.** "Value" is energy priced at the day-ahead price in each half-hour: discharges add, charges subtract. It is not what the owners earned. Batteries also trade in the intraday auctions and the balancing market, and much of their income in Ireland has come from system services that keep the grid stable (DS3), none of which is in this data. Each battery's size is the highest availability it reported; its storage in MWh isn't published here. Names come from SEMO's lists; unnamed units are shown by their code.
+**Day-ahead value only.** Discharges at the day-ahead price less charges, half-hour by half-hour. Intraday, balancing and system-services (DS3) revenue are not included.
 
 </div>

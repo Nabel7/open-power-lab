@@ -49,7 +49,9 @@ const farms = d3
       value: d3.sum(units, (d) => d.lost_value_eur),
       constraint: lost > 0 ? (100 * d3.sum(units, (d) => d.constraint_mwh)) / lost : NaN
     };
-  });
+  })
+  // Named farms only: suppliers' grouped units, known only by a SEMO code, aren't listed.
+  .filter((d) => !/^GU_/.test(d.name));
 // A link from site search can pass a company or farm name as ?q=...
 const searchInput = Inputs.search(farms, {placeholder: "Search farms, companies, regions…", query: new URLSearchParams(location.search).get("q") ?? ""});
 const found = Generators.input(searchInput);
@@ -91,4 +93,4 @@ Inputs.table(found, {
 
 </div>
 
-<p class="muted">${farms.length} farms. Names come from SEMO's lists of registered units, or OpenStreetMap where the farm is on the map; units at the same farm (such as phases) are added together. Farms without a name are listed by their SEMO unit code; most of these are suppliers' grouped units rather than single farms.</p>
+<p class="muted">${farms.length} farms. Multi-phase farms are shown as one.</p>
