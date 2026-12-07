@@ -1,5 +1,5 @@
 ---
-title: Datasets
+title: Sources and licences
 ---
 
 ```js
@@ -9,41 +9,14 @@ import {irishTime} from "./components/format.js";
 const latest = FileAttachment("data/markets/latest.json").json();
 const meta = FileAttachment("generation/dispatch-down/data/meta.json").json();
 
-const files = [
-  ["Day-ahead prices", FileAttachment("data/markets/prices_hh.csv"), "Half-hourly SEM price and volume in each zone, past year"],
-  ["Day-ahead prices", FileAttachment("data/markets/prices_daily.csv"), "Daily average, volume-weighted average, lowest, highest, negative half-hours"],
-  ["Day-ahead prices", FileAttachment("data/markets/prices_ahead.csv"), "Hourly prices from ENTSO-E for the days SEMO hasn't published yet (today, and tomorrow from mid-afternoon)"],
-  ["Wind & demand", FileAttachment("data/markets/system_hh.csv"), "Half-hourly wind, EirGrid wind forecast and demand, last 60 days"],
-  ["Wind & demand", FileAttachment("data/markets/system_daily.csv"), "Daily wind and demand energy, wind share, forecast bias and error, past year"],
-  ["Dispatch down", FileAttachment("generation/dispatch-down/data/monthly.csv"), "By month and region"],
-  ["Dispatch down", FileAttachment("generation/dispatch-down/data/daily.csv"), "By day and region"],
-  ["Dispatch down", FileAttachment("generation/dispatch-down/data/farms.csv"), "By farm, whole period"],
-  ["Dispatch down", FileAttachment("generation/dispatch-down/data/farm_monthly.csv"), "By farm and month"],
-  ["Dispatch down", FileAttachment("generation/dispatch-down/data/farm_daily.csv"), "By farm and day"],
-  ["Dispatch down", FileAttachment("generation/dispatch-down/data/farm_locations.csv"), "Farm positions, from OpenStreetMap (Open Database Licence)"],
-  ["Dispatch down since 2016", FileAttachment("generation/dispatch-down/data/history_monthly.csv"), "By month and region since 2016, from EirGrid: reported and weather-adjusted shares, wind against normal"],
-  ["Dispatch down since 2016", FileAttachment("generation/dispatch-down/data/history_yearly.csv"), "The same by year"],
-  ["Dispatch down since 2016", FileAttachment("generation/dispatch-down/data/history_season.csv"), "Normal wind by calendar month, and the share turned down at the same wind"],
-  ["Batteries", FileAttachment("data/batteries/units.csv"), "Each grid battery: name, company, region, size in MW"],
-  ["Batteries", FileAttachment("data/batteries/fleet_hh.csv"), "Half-hourly: all batteries' charging and discharging, with the day-ahead price"],
-  ["Batteries", FileAttachment("data/batteries/unit_totals.csv"), "Each battery: energy in and out, and day-ahead value, over the metered period"],
-  ["Batteries", FileAttachment("data/batteries/dam_monthly.csv"), "The batteries' day-ahead purchases, sales and value, by month"],
-  ["EirGrid's wind forecast", FileAttachment("forecasts/data/wind-forecast/halfhours.csv"), "Every half-hour since September: the day-ahead and latest forecasts, available power and output, for the market's wind farms"],
-  ["EirGrid's wind forecast", FileAttachment("forecasts/data/wind-forecast/by_hours.csv"), "Average miss and bias of every forecast version, by hours ahead (0 to 95)"],
-  ["EirGrid's wind forecast", FileAttachment("forecasts/data/wind-forecast/daily.csv"), "The day-ahead and latest forecasts' miss and bias, by day"],
-  ["Price forecasts", FileAttachment("forecasts/data/prices/halfhours.csv"), "Every half-hour of the wind test: actual price, each method's forecast, Chronos-2's and LightGBM's 80% ranges, the wind forecast they were given"],
-  ["Price forecasts", FileAttachment("forecasts/data/prices/scores.csv"), "Each method's average miss (MAE, RMSE) in both tests, and how often the price landed in each model's range"],
-  ["Price forecasts", FileAttachment("forecasts/data/prices/monthly.csv"), "Each method's average miss by month, in both tests"],
-  ["Price forecasts", FileAttachment("forecasts/data/prices/daily.csv"), "Each method's average miss by day, in the wind test"],
-  ["Price forecasts", FileAttachment("forecasts/data/live/halfhours.csv"), "The live record: every half-hour of every forecast saved before its auction, and the price once SEMO has it"],
-  ["Price forecasts", FileAttachment("forecasts/data/live/scores.csv"), "The live record's score: each method's average miss and range over the days that count"]
-];
+// The farm positions are a database derived from OpenStreetMap, so the Open Database Licence
+// asks us to offer it: it stays downloadable. Nothing else is offered for download.
+const positions = FileAttachment("generation/dispatch-down/data/farm_locations.csv");
 ```
 
 <div class="page-head">
-  <p class="crumbs">Data / Datasets</p>
-  <h1>Datasets</h1>
-  <p class="lede">Every figure on this site comes from public data. Here is where it comes from, how often it's updated, and the files behind each page, free to reuse with the credits below.</p>
+  <h1>Sources and licences</h1>
+  <p class="lede">Where the figures on this site come from, how often they're updated, and the credits each source asks for.</p>
   <div class="meta">
     <span>Market data to ${irishTime(new Date(latest.system_last_utc))}</span>
     <span>Dispatch down data ${meta.first_day} to ${meta.last_day}</span>
@@ -77,25 +50,10 @@ const files = [
 </div>
 
 <div class="section">
-  <div class="section-head"><h2>Files</h2></div>
-  <div class="card" style="padding: 0.4rem 0.9rem;">
+  <div class="section-head"><h2>Data access</h2></div>
 
-```js
-Inputs.table(
-  files.map(([area, file, about]) => ({area, file: file.name, about, link: file})),
-  {
-    columns: ["area", "file", "about"],
-    header: {area: "Area", file: "File", about: "What's in it"},
-    format: {file: (name, i, data) => html`<a href=${data[i].link.href} download=${name}>${name}</a>`},
-    layout: "auto",
-    select: false,
-    rows: 12
-  }
-)
-```
+We keep a cleaned, reconciled archive behind these pages: half-hourly prices and volumes, wind and demand, every wind farm's dispatch down by half-hour, battery flows and orders, every version of EirGrid's wind forecast, and our price forecasts. For historical data, custom extracts or a regular feed for your farm, portfolio or model, [write to us](mailto:hello@theopenpowerlab.com?subject=Data%20access).
 
-  </div>
-  <p class="muted" style="margin-top: 0.6rem;">CSV files, with times in UTC unless the column is a day or month (Irish calendar). Energy in MWh, prices in €/MWh, money in euros.</p>
 </div>
 
 <div class="section">
@@ -105,6 +63,6 @@ Supported by EirGrid Group Data, used under the [EirGrid Group Open Data Licence
 
 Today's and tomorrow's prices are from the [ENTSO-E Transparency Platform](https://transparency.entsoe.eu). ENTSO-E is not responsible for this site or its use of the data.
 
-Farm positions and map backgrounds are © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors. The farm positions file is available under the [Open Database Licence](https://opendatacommons.org/licenses/odbl/).
+Farm positions and map backgrounds are © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors. The farm positions file, ${html`<a href=${positions.href} download="farm_locations.csv">farm_locations.csv</a>`}, is available under the [Open Database Licence](https://opendatacommons.org/licenses/odbl/).
 
 </div>

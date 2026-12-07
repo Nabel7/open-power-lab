@@ -76,7 +76,6 @@ const zoneVolumes = d3
   <p class="lede">Results of the SEM day-ahead auction, run by SEMOpx the day before delivery. Ireland and Northern Ireland are one coupled market, so they share one price; volumes are shown for each zone.</p>
   <div class="meta">
     <span>Latest complete trading day: ${longDay(pricesDaily.at(-1).day)}</span>
-    <span>Source: SEMOpx, via SEMO's published market results</span>
     <span>Times are Irish time; a trading day runs 23:00 to 23:00</span>
   </div>
 </div>
@@ -304,5 +303,5 @@ Inputs.table(months, {
 ```
 
   </div>
-  <p class="muted" style="margin-top: 0.6rem;">Prices in €/MWh. A month at the edge of the range may be partial; "Days" says how many it has. Download: ${html`<a href=${FileAttachment("../data/markets/prices_hh.csv").href} download>half-hourly prices and volumes</a>`} · ${html`<a href=${FileAttachment("../data/markets/prices_daily.csv").href} download>daily summary</a>`}</p>
+  <p class="muted" style="margin-top: 0.6rem;">Prices in €/MWh. A month at the edge of the range may be partial; "Days" says how many it has.</p>
 </div>

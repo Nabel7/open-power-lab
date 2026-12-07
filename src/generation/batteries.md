@@ -70,7 +70,6 @@ const operators = d3
   <div class="meta">
     <span>Metered data ${longDay(new Date(meta.metered_first_utc))} to ${longDay(new Date(meta.metered_last_utc))}</span>
     <span>Day-ahead orders for the past year</span>
-    <span>Source: SEMO balancing and market reports</span>
   </div>
 </div>
 

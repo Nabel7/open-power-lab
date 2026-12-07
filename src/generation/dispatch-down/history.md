@@ -92,7 +92,7 @@ const windStory =
   <h1>Ten years of wind turned down</h1>
   <p class="lede">EirGrid's own monthly figures since 2016, with a weather adjustment: what each month would have been with normal wind for the time of year. Windy months lose a bigger share, so a windy year makes things look worse than they are, and a calm one hides a real rise.</p>
   <div class="meta">
-    <span>Source: ${meta.workbook}, January 2016 to ${monthLabel(latest.month)}</span>
+    <span>EirGrid's figures, January 2016 to ${monthLabel(latest.month)}</span>
     <span>Wind only, solar left out</span>
     <span>Weather: ERA5 wind at 100 m</span>
   </div>
