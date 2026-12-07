@@ -1,6 +1,6 @@
 // Writes dist/sitemap.xml after `observable build`: every page of the built site, so
 // search engines can find pages no menu links to (each wind farm's page, for instance).
-// Submit it once in Google Search Console: https://nabel7.github.io/open-power-lab/sitemap.xml
+// Submit it once in Google Search Console: https://theopenpowerlab.com/sitemap.xml
 //
 // Run with: node scripts/sitemap.mjs   (the site build does this after building)
 
@@ -9,7 +9,7 @@ import {join, relative, sep} from "node:path";
 import {fileURLToPath} from "node:url";
 
 // Where the site lives. Change this if it moves to its own domain.
-export const SITE_URL = "https://nabel7.github.io/open-power-lab/";
+export const SITE_URL = "https://theopenpowerlab.com/";
 
 // Built files that aren't pages: the error page, and Google Search Console's
 // verification file (static/google….html, copied in by the build).
