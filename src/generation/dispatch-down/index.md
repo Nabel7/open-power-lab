@@ -4,7 +4,7 @@ title: Dispatch down
 
 ```js
 import "../../components/shell.js";
-import {COLOURS, REGION_NAMES, monthName, shortMonth as monthChip, dayName, percent, gwh, energy, euros, key, reasonKey, plotStyle} from "../../components/format.js";
+import {COLOURS, REGION_NAMES, monthName, shortMonth as monthChip, dayName, percent, gwh, energy, euros, key, reasonKey, plotStyle, shareDown} from "../../components/format.js";
 
 const monthly = FileAttachment("data/monthly.csv").csv({typed: true});
 const daily = FileAttachment("data/daily.csv").csv({typed: true});
@@ -52,6 +52,140 @@ const split = html`<div class="split">
   ${key(COLOURS.curtailment)}Curtailment: too much for the island</p>
   <p>Less certain than the total. <a href="./methods">Why</a></p>`;
 ```
+
+```js
+// The latest week: written from the data at every build, so it is always as fresh as the
+// data (SEMO publishes the per-farm reports a day or two late).
+const islandDays = daily.filter((d) => d.region === "ALL").sort((a, b) => d3.ascending(a.day, b.day));
+const weekDays = islandDays.slice(-7);
+const prevDays = islandDays.slice(-14, -7);
+const weekStart = weekDays[0].day;
+const weekEnd = weekDays.at(-1).day;
+const inWeek = (d) => d.day >= weekStart && d.day <= weekEnd;
+const regionWeek = (region) => shareDown(daily.filter((d) => d.region === region && inWeek(d)));
+const weekPct = shareDown(weekDays);
+const prevPct = shareDown(prevDays);
+const weekLost = d3.sum(weekDays, (d) => d.lost_mwh);
+const weekValue = d3.sum(weekDays, (d) => d.lost_value_eur);
+const weekConstraint = d3.sum(weekDays, (d) => d.constraint_mwh) / weekLost;
+const worst = d3.greatest(weekDays, (d) => d.dispatch_down_pct);
+const worstReason = worst.constraint_mwh >= worst.curtailment_mwh ? "the local grid was full" : "there was too much wind for the island";
+const change = weekPct - prevPct;
+const changeText = Math.abs(change) < 0.5
+  ? html`about the same as the week before (${percent(prevPct)})`
+  : html`${change > 0 ? "up" : "down"} from ${percent(prevPct)} the week before`;
+
+// Each named wind farm over the week, against its own previous four weeks.
+const weekSolar = new Set(farms.filter((d) => d.technology === "solar").map((d) => d.unit));
+const weekInfo = new Map(farms.map((d) => [d.unit, d]));
+const baseStart = d3.utcDay.offset(weekStart, -28);
+const farmWeek = d3
+  .groups(farmDaily.filter((d) => !weekSolar.has(d.unit) && weekInfo.get(d.unit)?.farm_name && d.day >= baseStart), (d) => weekInfo.get(d.unit).farm_id)
+  .map(([id, rows]) => {
+    const info = weekInfo.get(rows[0].unit);
+    const week = rows.filter(inWeek);
+    const before = rows.filter((d) => d.day < weekStart);
+    const lost = d3.sum(week, (d) => d.lost_mwh);
+    return {
+      id,
+      name: info.farm_name,
+      region: REGION_NAMES[info.region] ?? "",
+      lost,
+      available: lost + d3.sum(week, (d) => d.produced_mwh),
+      pct: shareDown(week),
+      usual: shareDown(before),
+      value: d3.sum(week, (d) => d.lost_value_eur),
+      heldShare: d3.sum(week, (d) => d.held_down_half_hours) / d3.sum(week, (d) => d.half_hours)
+    };
+  })
+  .filter((d) => d.available > 0);
+const hardestHit = farmWeek.filter((d) => d.lost > 0).sort((a, b) => d3.descending(a.lost, b.lost)).slice(0, 8);
+// Far worse than usual: at least 15 points above its own last four weeks, over 30% turned
+// down, and big enough to matter (over 200 MWh of wind available in the week).
+const worseThanUsual = farmWeek
+  .filter((d) => Number.isFinite(d.usual) && d.available > 200 && d.pct > 30 && d.pct - d.usual >= 15)
+  .sort((a, b) => d3.descending(a.pct - a.usual, b.pct - b.usual))
+  .slice(0, 5);
+const farmLink = (name, i, data) => html`<a href="./farms/${data[i].id}">${name}</a>`;
+```
+
+<div class="hero">
+  <div>
+    <p class="eyebrow">This week · ${dayName(weekStart)} to ${dayName(weekEnd)}</p>
+    <h1><span class="headline-number">${percent(weekPct)}</span> of Irish wind was turned down in the latest week</h1>
+    <p class="lede">That is <strong>${energy(weekLost)}</strong>, worth about <strong>${euros(weekValue)}</strong> at market prices, ${changeText}. About ${d3.format(".0f")(100 * weekConstraint)}% was because the local grid was full. The worst day was ${dayName(worst.day)}, at ${percent(worst.dispatch_down_pct)}${(worst.constraint_mwh >= worst.curtailment_mwh) === (weekConstraint >= 0.5) ? "" : `, mostly because ${worstReason}`}.</p>
+    <p class="muted chip-note">Updated with every new day of SEMO data, usually two or three days behind. Latest day: ${dayName(weekEnd)}.</p>
+  </div>
+</div>
+
+<div class="stats">
+  <div class="stat">
+    <span class="label">Turned down this week</span>
+    <span class="value">${percent(weekPct)}</span>
+    <p>${change >= 0 ? "▲" : "▼"} ${d3.format(".1f")(Math.abs(change))} points on the week before</p>
+  </div>
+  <div class="stat">
+    <span class="label">Energy lost</span>
+    <span class="value">${energy(weekLost)}</span>
+    <p>Worth ${euros(weekValue)} at day-ahead prices</p>
+  </div>
+  <div class="stat">
+    <span class="label">Worst day</span>
+    <span class="value accent">${dayName(worst.day)}</span>
+    <p>${percent(worst.dispatch_down_pct)} turned down, ${energy(worst.lost_mwh)}</p>
+  </div>
+  <div class="stat">
+    <span class="label">By region, this week</span>
+    <div class="pair">
+      <div><span class="value">${percent(regionWeek("ROI"))}</span><div class="label">Ireland</div></div>
+      <div><span class="value">${percent(regionWeek("NI"))}</span><div class="label">N. Ireland</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="grid grid-cols-2">
+    <div>
+      <p class="label" style="margin-bottom: 0.6rem;">Hardest hit this week</p>
+      <div class="card" style="padding: 0.5rem 1rem;">
+
+```js
+Inputs.table(hardestHit, {
+  columns: ["name", "lost", "pct", "usual", "region"],
+  header: {name: "Farm", lost: "Energy lost", pct: "Turned down", usual: "Last 4 weeks", region: "Region"},
+  format: {name: farmLink, lost: energy, pct: percent, usual: percent},
+  layout: "auto",
+  select: false,
+  sort: "lost",
+  reverse: true
+})
+```
+
+  </div>
+    </div>
+    <div>
+      <p class="label" style="margin-bottom: 0.6rem;">Turned down far more than usual</p>
+      <div class="card" style="padding: 0.5rem 1rem;">
+
+```js
+worseThanUsual.length
+  ? Inputs.table(worseThanUsual, {
+      columns: ["name", "pct", "usual", "heldShare"],
+      header: {name: "Farm", pct: "This week", usual: "Last 4 weeks", heldShare: "Half-hours held down"},
+      format: {name: farmLink, pct: percent, usual: percent, heldShare: (x) => `${d3.format(".0f")(100 * x)}%`},
+      layout: "auto",
+      select: false
+    })
+  : html`<p class="muted">No farm was turned down far more than its usual this week (15 points or more above its last four weeks, and over 30%).</p>`
+```
+
+  </div>
+    </div>
+  </div>
+  <p class="muted" style="margin-top: 0.9rem;">Named wind farms only. A farm turned down much more than usual may be behind a grid outage or new constraint nearby; open its page to see when in the day it was held down.</p>
+</div>
+
+<div class="hatch" style="margin-top: clamp(2.5rem, 5vw, 4rem);"></div>
 
 <div class="hero">
   <div>
