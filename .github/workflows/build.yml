@@ -1,7 +1,7 @@
 # The daily build: fresh data in, website out, on GitHub's servers.
 #
 # Each run takes the main datasets from the archive (Nabel7/isem-data-archive, filled
-# by its own Daily download workflow about 45 minutes earlier), makes the site's data
+# by its own Daily download workflow, which retries through the day), makes the site's data
 # files with scripts/update-data.sh, and builds the site. The data files aren't
 # committed, so the repository doesn't grow every day. The built site is then published
 # on GitHub Pages.
@@ -13,11 +13,12 @@ name: Daily build
 
 on:
   schedule:
-    # GitHub often starts scheduled runs hours late (the 06:30 download has been starting
-    # around 16:15), so build twice: in the morning, and again in the evening, after a
-    # late download.
-    - cron: "15 7 * * *" # 07:15 UTC
-    - cron: "15 19 * * *" # 19:15 UTC
+    # Every hour from early morning to late evening. A scheduled run builds only when
+    # there's something new: the archive's datasets (its Daily download often runs hours
+    # late, and now retries through the day) or the live price forecasts have changed since
+    # the last build, or the last build is more than 12 hours old. So the site follows the
+    # data within about an hour of it landing, instead of waiting for a fixed build time.
+    - cron: "25 5-23 * * *"
   # A merged news update is published straight away, not at the next scheduled build.
   push:
     branches: [main]
@@ -30,13 +31,40 @@ on:
 
 permissions:
   contents: read
+  actions: read # the check job looks up the last successful build
   pages: write # publish to GitHub Pages
   id-token: write # needed by the Pages deploy to prove which workflow it is
 
 concurrency: daily-build
 
 jobs:
+  # Is there anything new to build? (Only asked for scheduled runs.)
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      build: ${{ steps.check.outputs.build }}
+    steps:
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARCHIVE_TOKEN: ${{ secrets.ARCHIVE_TOKEN }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" != schedule ]; then echo "build=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          last=$(gh run list -R "$GITHUB_REPOSITORY" -w build.yml -s success -L 1 --json createdAt --jq '.[0].createdAt // ""')
+          archive=$(GH_TOKEN="$ARCHIVE_TOKEN" gh release view ci-latest -R Nabel7/isem-data-archive --json assets --jq '[.assets[].updatedAt] | max')
+          live=$(gh api repos/Nabel7/isem-live-forecasts/commits/main --jq .commit.committer.date)
+          stale=$(date -u -d '12 hours ago' +%Y-%m-%dT%H:%M:%SZ)
+          echo "Last build $last; archive $archive; live forecasts $live"
+          if [ -z "$last" ] || [[ "$archive" > "$last" ]] || [[ "$live" > "$last" ]] || [[ "$last" < "$stale" ]]; then
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Nothing new since the last build."
+            echo "build=false" >> "$GITHUB_OUTPUT"
+          fi
+
   build:
+    needs: check
+    if: needs.check.outputs.build == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:

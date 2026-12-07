@@ -81,7 +81,7 @@ The live record at the top of the page (`src/forecasts/data/live/`, not committe
 
 ## Publishing
 
-The daily build (`.github/workflows/build.yml`) publishes the site on GitHub Pages at https://theopenpowerlab.com/ (the old address, https://nabel7.github.io/open-power-lab/, redirects there), twice a day (07:15 and 19:15 UTC, often later: GitHub runs scheduled jobs late when it's busy). To publish now, run the "Daily build" workflow by hand in the Actions tab.
+The daily build (`.github/workflows/build.yml`) publishes the site on GitHub Pages at https://theopenpowerlab.com/ (the old address, https://nabel7.github.io/open-power-lab/, redirects there). It checks every hour from 05:25 to 23:25 UTC and rebuilds when the archive's datasets or the live forecasts have changed since the last build (or every 12 hours regardless). To publish now, run the "Daily build" workflow by hand in the Actions tab.
 
 Search engines may list the site (`HIDE_FROM_SEARCH` in `observablehq.config.js` is `false`; set it to `true` to ask them not to). Each build writes `dist/sitemap.xml`, every page of the site (`scripts/sitemap.mjs`), which is submitted once in Google Search Console. `static/` holds files served exactly as they are, copied into the built site: Google Search Console's verification file (`google3d72a9a12d29a8ea.html`), which must stay for the site to remain verified.
 
