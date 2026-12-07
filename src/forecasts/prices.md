@@ -183,9 +183,6 @@ const lines = order.flatMap((method) => theDay.map((d) => ({time: d.timestamp_ut
   <p class="crumbs">Forecasts / Price forecasts</p>
   <h1>Day-ahead price forecast</h1>
   <p class="lede">Our forecast of the next day's 48 half-hourly SEM prices, with a likely range, published before the day-ahead auction closes and scored against every result. Over the test period it missed by <strong>${Math.round(beatsBenchmark * 100)}% less</strong> than the industry-standard benchmark, and ${Math.round(beatsSimple * 100)}% less than a 7-day average.</p>
-  <div class="meta">
-    <span>Scored to ${longDay(new Date(`${meta.wind.last_day}T00:00Z`))}</span>
-  </div>
 </div>
 
 ```js
@@ -258,7 +255,7 @@ ${recordCard}
 </div>
 
 <div class="section">
-  <div class="section-head"><h2>Track record</h2><p>Every day since ${shortDay(new Date(`${meta.wind.first_day}T00:00Z`))}, forecast as on the morning before its auction, with only what was known by then.</p></div>
+  <div class="section-head"><h2>Track record</h2><p>${shortDay(new Date(`${meta.wind.first_day}T00:00Z`))} to ${shortDay(new Date(`${meta.wind.last_day}T00:00Z`))}: every day forecast as on the morning before its auction, with only what was known by then.</p></div>
 </div>
 
 <div class="stats">
