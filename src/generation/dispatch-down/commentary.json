@@ -1,5 +1,9 @@
 {
-  "week_start": null,
-  "week_end": null,
-  "paragraphs": []
+  "week_start": "2026-11-27",
+  "week_end": "2026-12-03",
+  "paragraphs": [
+    "Estimated dispatch down on the island fell to 8.5% in the week to 3 December, from 11.8% the week before. About 30.8 GWh of wind and solar output was lost, worth €5.4m at day-ahead prices.",
+    "Constraints caused 27.8 GWh of that and curtailment 3.0 GWh. Monday 30 November was the worst day, at 16.5%, almost all of it constraint. On 2 and 3 December, with much lower output, dispatch down was close to zero.",
+    "Northern Ireland was held down more than the Republic: 13.1% against 7.2%."
+  ]
 }
