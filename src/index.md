@@ -148,12 +148,12 @@ const newsDay = (k) => new Date(`${k}T00:00Z`).toLocaleDateString("en-IE", {day:
       <span class="label">${d.topic} · ${newsDay(d.date)} · ${d.source}</span>
       <b>${d.headline}</b>
     </a>`)}
-    <a class="hero-news-sub" href="#note">Get the weekly I-SEM market note →</a>
+    <a class="hero-news-sub" href="#note">Get the I-SEM market note →</a>
   </aside>
 </div>
 
 <div class="paths">
-  <a href="#dispatch-down"><span class="label">Wind farm owners</span><b>How much of my output is turned down, and why?</b><span class="go">Dispatch down, farm by farm →</span></a>
+  <a href="./generation/dispatch-down/"><span class="label">Wind farm owners</span><b>How much of my output is turned down, and why?</b><span class="go">Dispatch down, farm by farm →</span></a>
   <a href="./generation/batteries"><span class="label">Battery developers</span><b>What could storage earn here, and when?</b><span class="go">Batteries and the simulator →</span></a>
   <a href="#forecast"><span class="label">Traders and suppliers</span><b>Where is tomorrow's price heading?</b><span class="go">Our forecast, scored daily →</span></a>
   <a href="./markets/day-ahead"><span class="label">New to Ireland</span><b>What is this market like, and who's in it?</b><span class="go">Prices, wind and news →</span></a>
@@ -245,7 +245,7 @@ const newsDay = (k) => new Date(`${k}T00:00Z`).toLocaleDateString("en-IE", {day:
 <div class="section first">
   <div class="grid grid-cols-2 featured">
     <a class="card feature" href="./generation/batteries">
-      <span class="label">Battery developers</span>
+      <span class="label">Battery fleet</span>
       <strong>${batteryMeta.batteries} batteries, ${d3.format(",.0f")(batteryMeta.size_mw)} MW, buying cheap and selling at the peak</strong>
       <p>When the island's grid batteries charge and discharge, hour by hour, and what that's worth at day-ahead prices.</p>
       ${resize((width) => Plot.plot({width, height: 110, marginLeft: 30, marginBottom: 20, style: plotStyle,
@@ -255,7 +255,7 @@ const newsDay = (k) => new Date(`${k}T00:00Z`).toLocaleDateString("en-IE", {day:
       <span class="label"><span>${key(COLOURS.discharge)}Discharging</span> <span>${key(COLOURS.charge)}Charging</span> <span>MW, average by hour</span></span>
     </a>
     <a class="card feature" href="./tools/battery-simulator">
-      <span class="label">Battery developers</span>
+      <span class="label">Battery simulator</span>
       <strong>What could a battery have earned?</strong>
       <p>Choose a size, hours of storage and efficiency, and see the most it could have made on a year of real day-ahead prices, against what the island's real batteries did.</p>
     </a>
@@ -265,7 +265,7 @@ const newsDay = (k) => new Date(`${k}T00:00Z`).toLocaleDateString("en-IE", {day:
 
 
 <div class="contact" id="note">
-  <div><b>The I-SEM market note</b><p>A short weekly read on Irish electricity: prices, wind turned down, batteries and the news that moved the market. <a href="mailto:hello@theopenpowerlab.com?subject=Subscribe%20to%20the%20I-SEM%20market%20note">Sign up by email →</a></p></div>
+  <div><b>The I-SEM market note</b><p>A short read on Irish electricity: prices, wind turned down, batteries and the news that moved the market. <a href="mailto:hello@theopenpowerlab.com?subject=Subscribe%20to%20the%20I-SEM%20market%20note">Sign up by email →</a></p></div>
   <div><b>Need data for your farm or project?</b><p>We prepare custom figures, historical data and briefings for owners, developers and investors. <a href="mailto:hello@theopenpowerlab.com?subject=Open%20Power%20Lab%20enquiry">Talk to us →</a></p></div>
 </div>
 
