@@ -93,6 +93,12 @@ body {
   max-width: 76ch;
 }
 
+/* A card, chart or table that Markdown has wrapped in a paragraph (an interpolation on a
+   line of its own) takes the full width, not the reading width of a paragraph. */
+#observablehq-main p:has(> .card, > div, > figure, > form, > table, > svg) {
+  max-width: none;
+}
+
 h1,
 h2,
 h3 {
