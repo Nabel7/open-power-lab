@@ -124,7 +124,6 @@ export default {
   // The EirGrid Group Open Data Licence asks for this credit, and for no suggestion of endorsement.
   footer: `<div class="footer-grid">
   <div><strong>${SITE}</strong><p>Market intelligence for the all-island electricity market. Open Power Lab is not affiliated with or endorsed by EirGrid, SONI, SEMO or SEMOpx.</p></div>
-  <div><strong>Sources</strong><p>Supported by EirGrid Group Data. Farm positions © OpenStreetMap contributors. Figures are estimates. <a href="/data">Sources and licences</a> · <a href="mailto:hello@theopenpowerlab.com">hello@theopenpowerlab.com</a></p></div>
-  <div><strong>Explore</strong><p><a href="/markets/day-ahead">Day-ahead prices</a> · <a href="/generation/wind">Wind &amp; demand</a> · <a href="/generation/dispatch-down/">Dispatch down</a> · <a href="/generation/dispatch-down/history">Since 2016</a> · <a href="/forecasts/prices">Price forecasts</a> · <a href="/forecasts/wind-map">Wind map</a> · <a href="/generation/batteries">Batteries</a></p></div>
+  <div><strong>Sources</strong><p>Supported by EirGrid Group Data. Farm positions © OpenStreetMap contributors. <a href="/data">Sources and licences</a> · <a href="mailto:hello@theopenpowerlab.com">hello@theopenpowerlab.com</a></p></div>
 </div>`
 };
