@@ -1,6 +1,16 @@
 {
-  "updated_utc": "2026-12-04T06:01:53Z",
+  "updated_utc": "2026-12-09T06:20:00Z",
   "items": [
+    {
+      "id": "2026-12-07-eirgrid-margin-warnings-low-wind",
+      "date": "2026-12-07",
+      "topic": "Market",
+      "headline": "EirGrid issues fourth margin warning in a week as low wind squeezes supply",
+      "summary": "Weak wind and low evening solar cut spare generation. EirGrid ran its Moneypoint backup plant from Wednesday to Friday last week. EirGrid sees a possible record demand peak of 6,100 MW in a cold snap.",
+      "source": "The Irish Times",
+      "url": "https://www.irishtimes.com/business/2026/12/07/electricity-supplies-under-pressure-as-wind-drops/",
+      "added_utc": "2026-12-09T06:20:00Z"
+    },
     {
       "id": "2026-12-03-celtic-converter-station-connected",
       "date": "2026-12-03",
