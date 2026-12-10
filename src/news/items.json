@@ -1,6 +1,16 @@
 {
-  "updated_utc": "2026-12-09T06:20:00Z",
+  "updated_utc": "2026-12-10T06:20:00Z",
   "items": [
+    {
+      "id": "2026-12-09-eirgrid-november-renewables-36pc",
+      "date": "2026-12-09",
+      "topic": "Market",
+      "headline": "Renewables supply about 36% of Irish electricity in November",
+      "summary": "Wind alone gave 30% of demand; gas gave 50% and interconnectors 13%. Wind output ranged from 13 MW to 3,512 MW. Night-time demand bottomed at 4,088 MW on 13 November, a record-high minimum.",
+      "source": "EirGrid",
+      "url": "https://www.eirgrid.ie/news/renewables-provided-around-36-electricity-november",
+      "added_utc": "2026-12-10T06:20:00Z"
+    },
     {
       "id": "2026-12-07-eirgrid-margin-warnings-low-wind",
       "date": "2026-12-07",
