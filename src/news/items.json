@@ -1,6 +1,36 @@
 {
-  "updated_utc": "2026-12-04T06:01:53Z",
+  "updated_utc": "2026-12-11T06:20:00Z",
   "items": [
+    {
+      "id": "2026-12-10-soni-ds3-gate-16-tender",
+      "date": "2026-12-10",
+      "topic": "Grid",
+      "headline": "SONI to launch DS3 system services tender Gate 16",
+      "summary": "The Northern Ireland system operator will open the Gate 16 tender to new and existing providers within days. A bidders' information session is set for 16 December at 13:30 UK time.",
+      "source": "SONI",
+      "url": "https://www.soni.ltd.uk/news/ds3-system-service-tender-notification-gate-16",
+      "added_utc": "2026-12-11T06:20:00Z"
+    },
+    {
+      "id": "2026-12-09-eirgrid-november-renewables-36pc",
+      "date": "2026-12-09",
+      "topic": "Market",
+      "headline": "Renewables supply about 36% of Irish electricity in November",
+      "summary": "Wind alone gave 30% of demand; gas gave 50% and interconnectors 13%. Wind output ranged from 13 MW to 3,512 MW. Night-time demand bottomed at 4,088 MW on 13 November, a record-high minimum.",
+      "source": "EirGrid",
+      "url": "https://www.eirgrid.ie/news/renewables-provided-around-36-electricity-november",
+      "added_utc": "2026-12-10T06:20:00Z"
+    },
+    {
+      "id": "2026-12-07-eirgrid-margin-warnings-low-wind",
+      "date": "2026-12-07",
+      "topic": "Market",
+      "headline": "EirGrid issues fourth margin warning in a week as low wind squeezes supply",
+      "summary": "Weak wind and low evening solar cut spare generation. EirGrid ran its Moneypoint backup plant from Wednesday to Friday last week. EirGrid sees a possible record demand peak of 6,100 MW in a cold snap.",
+      "source": "The Irish Times",
+      "url": "https://www.irishtimes.com/business/2026/12/07/electricity-supplies-under-pressure-as-wind-drops/",
+      "added_utc": "2026-12-09T06:20:00Z"
+    },
     {
       "id": "2026-12-03-celtic-converter-station-connected",
       "date": "2026-12-03",
