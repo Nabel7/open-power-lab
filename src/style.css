@@ -465,8 +465,15 @@ a.menu-link:hover {
   .ticker-track.moving .ticker-group + .ticker-group {
     display: flex;
   }
-  .ticker:hover .ticker-track,
   .ticker:focus-within .ticker-track {
+    animation-play-state: paused;
+  }
+}
+
+/* Pause on hover only where there's a real pointer: on a phone a tap counts as a hover
+   that sticks, which left the strip stopped. */
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .ticker:hover .ticker-track {
     animation-play-state: paused;
   }
 }
