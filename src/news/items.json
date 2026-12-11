@@ -1,6 +1,16 @@
 {
-  "updated_utc": "2026-12-10T06:20:00Z",
+  "updated_utc": "2026-12-11T06:20:00Z",
   "items": [
+    {
+      "id": "2026-12-10-soni-ds3-gate-16-tender",
+      "date": "2026-12-10",
+      "topic": "Grid",
+      "headline": "SONI to launch DS3 system services tender Gate 16",
+      "summary": "The Northern Ireland system operator will open the Gate 16 tender to new and existing providers within days. A bidders' information session is set for 16 December at 13:30 UK time.",
+      "source": "SONI",
+      "url": "https://www.soni.ltd.uk/news/ds3-system-service-tender-notification-gate-16",
+      "added_utc": "2026-12-11T06:20:00Z"
+    },
     {
       "id": "2026-12-09-eirgrid-november-renewables-36pc",
       "date": "2026-12-09",
