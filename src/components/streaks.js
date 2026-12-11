@@ -5,6 +5,12 @@
 // It stays still for anyone whose device asks for less motion (one settled frame is
 // drawn instead), pauses while it's scrolled out of view or the tab is hidden, and uses
 // fewer streaks on small screens.
+//
+// Movement is timed by the clock, not by frames, so it keeps its speed when a phone slows
+// animation down (an iPhone in Low Power Mode draws 30 frames a second, not 60). And it
+// restarts whenever the page comes back into view, rather than trusting the browser to
+// resume a frame it had queued: iPhone Safari sometimes drops that frame, which left the
+// streaks frozen.
 
 import {ROWS, COLUMNS} from "./weather.js";
 
@@ -54,9 +60,11 @@ export function startStreaks(canvas, vectors, {colour = "#0e8fb0", bySpeed = nul
   let height = 0;
   let particles = [];
   let frame = null;
+  let last = 0; // time of the previous frame, ms
   let visible = true;
 
-  // Pixels moved per frame for each m/s: a 10 m/s wind crosses a wide screen in ~8 s.
+  // Pixels moved per 60th of a second for each m/s: a 10 m/s wind crosses a wide screen
+  // in ~8 s.
   const pace = 0.22;
   const spawn = (p = {}) =>
     Object.assign(p, {x: Math.random() * width, y: Math.random() * height, age: 0, life: 80 + Math.random() * 140});
@@ -74,18 +82,19 @@ export function startStreaks(canvas, vectors, {colour = "#0e8fb0", bySpeed = nul
     particles.forEach((p) => (p.age = Math.random() * p.life)); // not all born at once
   }
 
-  function step() {
+  // `ticks` is the time since the last frame in 60ths of a second (1 at 60 frames a second).
+  function step(ticks = 1) {
     // Fade what's there a little, so each streak leaves a short tail.
     context.globalCompositeOperation = "destination-out";
-    context.fillStyle = "rgb(0 0 0 / 0.06)";
+    context.fillStyle = `rgb(0 0 0 / ${1 - Math.pow(0.94, ticks)})`;
     context.fillRect(0, 0, width, height);
     context.globalCompositeOperation = "source-over";
     context.lineWidth = 1.1;
     const paths = bands.map(() => new Path2D());
     for (const p of particles) {
       const wind = windAt(p.x, p.y, width, height, vectors);
-      const nx = p.x + wind.east * pace;
-      const ny = p.y + wind.south * pace;
+      const nx = p.x + wind.east * pace * ticks;
+      const ny = p.y + wind.south * pace * ticks;
       const speed = Math.hypot(wind.east, wind.south);
       let band = 0;
       while (band + 1 < bands.length && speed >= bands[band + 1][0]) band++;
@@ -93,7 +102,7 @@ export function startStreaks(canvas, vectors, {colour = "#0e8fb0", bySpeed = nul
       paths[band].lineTo(nx, ny);
       p.x = nx;
       p.y = ny;
-      p.age += 1;
+      p.age += ticks;
       if (p.age > p.life || p.x < -5 || p.x > width + 5 || p.y < -5 || p.y > height + 5) spawn(p);
     }
     paths.forEach((path, i) => {
@@ -102,12 +111,20 @@ export function startStreaks(canvas, vectors, {colour = "#0e8fb0", bySpeed = nul
     });
   }
 
-  function loop() {
-    step();
+  function loop(now) {
+    // A long gap (the tab was away, or the phone was busy) moves on by one frame, not a jump.
+    const ticks = last ? Math.min(3, Math.max(0, (now - last) / (1000 / 60))) : 1;
+    last = now;
+    step(ticks);
     frame = visible && !document.hidden ? requestAnimationFrame(loop) : null;
   }
+  // Start (or restart) the loop. Any frame already queued is replaced, so a frame the
+  // browser never delivers can't keep the streaks stopped.
   const play = () => {
-    if (!still && width > 0 && frame === null && visible && !document.hidden) frame = requestAnimationFrame(loop);
+    if (still || width === 0 || !visible || document.hidden) return;
+    if (frame !== null) cancelAnimationFrame(frame);
+    last = 0;
+    frame = requestAnimationFrame(loop);
   };
 
   // Size the canvas whenever it gets a size (it may not be on the page yet when this
@@ -120,17 +137,22 @@ export function startStreaks(canvas, vectors, {colour = "#0e8fb0", bySpeed = nul
   });
   sized.observe(canvas);
   const onVisibility = () => play();
+  // Only believe "out of view" once the canvas is on the page and has a size: Safari can
+  // report a canvas that hasn't been placed yet as out of view, and not correct it later.
   const observer = new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting;
+    const placed = canvas.isConnected && entry.boundingClientRect.width > 0;
+    visible = entry.isIntersecting || !placed;
     play();
   });
   observer.observe(canvas);
   document.addEventListener("visibilitychange", onVisibility);
+  window.addEventListener("pageshow", onVisibility); // back to the page from another one
 
   return () => {
     if (frame !== null) cancelAnimationFrame(frame);
     observer.disconnect();
     sized.disconnect();
     document.removeEventListener("visibilitychange", onVisibility);
+    window.removeEventListener("pageshow", onVisibility);
   };
 }
