@@ -1,9 +1,9 @@
 {
-  "week_start": "2026-11-30",
-  "week_end": "2026-12-06",
+  "week_start": "2026-12-04",
+  "week_end": "2026-12-10",
   "paragraphs": [
-    "Wind dispatch down fell to 6.8% in the week to 6 December, from 7.9% the week before: 21.5 GWh held back, worth €3.7m at day-ahead prices. Almost all of it, 20.9 GWh, was local grid constraint rather than system-wide curtailment.",
-    "The week was front-loaded. Monday 30 November alone accounted for 17.4 GWh, with 16.5% of available wind turned down, nearly all by constraints. From 2 December, with far less wind on the system, dispatch down was close to zero.",
-    "Northern Ireland again fared worse than Ireland, at 11.0% against 5.6%. Yellow River and Cloncreen, both in Offaly, lost the most energy."
+    "Wind dispatch down fell to 3.0% in the week to 10 December, from 8.5% the week before: 10.1 GWh held back, worth €1.7m at day-ahead prices. Constraint accounted for 9.6 GWh of that, curtailment only 0.5 GWh.",
+    "Most of the loss came on one day. Thursday 10 December lost 8.9 GWh, 10.2% of available wind, as 78.1 GWh was produced, almost all of it constraint. On every earlier day dispatch down was under 1.5%, and it was zero on 6 and 7 December.",
+    "Northern Ireland was again held down more than Ireland, at 3.8% against 2.8%."
   ]
 }
