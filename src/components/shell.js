@@ -109,14 +109,21 @@ Promise.all([latestFile.json(), ddFile.csv({typed: true})]).then(([d, dd]) => {
   const today = new Intl.DateTimeFormat("en-CA", {timeZone: "Europe/Dublin"}).format(new Date());
   const offset = ahead ? Math.round((Date.parse(`${ahead.day}T00:00Z`) - Date.parse(`${today}T00:00Z`)) / 864e5) : null;
   const aheadName = {0: "Today", 1: "Tomorrow"}[offset] ?? "Day-ahead";
+  // EirGrid's wind and demand readings, only while they're recent: when their feed is down
+  // (as from 11 Dec 2026) the strip leaves them out rather than show figures days old.
+  const systemFresh = Date.now() - Date.parse(d.system_last_utc) < 2 * 864e5;
   const items = [
     ...(ahead ? [link("markets/day-ahead", `${aheadName} ${day(ahead.day)}`, `<b>${euro(ahead.avg)}</b>/MWh`)] : []),
     link("markets/day-ahead", `Day-ahead ${day(d.price_day)}`, `<b>${euro(d.price_avg)}</b>/MWh <span class="${up ? "up" : "down"}">${up ? "▲" : "▼"} ${euro(Math.abs(d.price_avg_change))}</span>`),
     link("markets/day-ahead", "Range", `<b>${euro(d.price_low)}</b> – <b>${euro(d.price_high)}</b>`),
     link("markets/day-ahead", "Volume-weighted", `<b>${euro(d.price_vwap)}</b>/MWh`),
-    link("generation/wind", `Wind ${day(d.system_day)}`, `<b>${d.wind_share.toFixed(0)}%</b> of demand`),
-    link("generation/wind", `Wind ${at(d.system_last_utc, {hour: "2-digit", minute: "2-digit"})}`, `<b>${number(d.wind_mw)}</b> MW`),
-    link("generation/wind", "Demand", `<b>${number(d.demand_mw)}</b> MW`),
+    ...(systemFresh
+      ? [
+          link("generation/wind", `Wind ${day(d.system_day)}`, `<b>${d.wind_share.toFixed(0)}%</b> of demand`),
+          link("generation/wind", `Wind ${at(d.system_last_utc, {hour: "2-digit", minute: "2-digit"})}`, `<b>${number(d.wind_mw)}</b> MW`),
+          link("generation/wind", "Demand", `<b>${number(d.demand_mw)}</b> MW`)
+        ]
+      : []),
     link("generation/dispatch-down/", `Wind turned down, ${monthName}`, `<b>${month.dispatch_down_pct.toFixed(1)}%</b>`)
   ].join('<span class="tick-dot" aria-hidden="true">·</span>');
   // The items twice in a row, so the loop has no visible join.
