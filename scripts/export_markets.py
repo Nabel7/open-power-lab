@@ -87,6 +87,20 @@ def prices() -> tuple[pd.DataFrame, pd.DataFrame]:
 AHEAD_COLUMNS = ["timestamp_utc", "day", "price"]
 
 
+def wind_price(prices_hh: pd.DataFrame) -> pd.DataFrame:
+    """What a MWh of the island's wind was worth each day at day-ahead prices: the
+    half-hourly price weighted by wind output. Columns day and wind_price."""
+    wind = storage.load("wind")
+    wind = wind[(wind["region"] == "ALL") & (wind["series"] == "wind_actual_mw")]
+    output = wind.set_index("timestamp_utc")["value"].resample("30min").mean().rename("wind").reset_index()
+    both = output.merge(prices_hh[["timestamp_utc", "price"]], on="timestamp_utc").dropna()
+    both["day"] = local_day(both["timestamp_utc"])
+    both["earned"] = both["price"] * both["wind"]
+    sums = both.groupby("day")[["earned", "wind"]].sum()
+    sums = sums[sums["wind"] > 0]
+    return (sums["earned"] / sums["wind"]).rename("wind_price").reset_index()
+
+
 def prices_ahead(last_semo_day: str) -> pd.DataFrame:
     """ENTSO-E's hourly prices for whole trading days after `last_semo_day`. Empty
     (with its columns) when the archive has no ENTSO-E prices, so the site still builds."""
@@ -191,6 +205,7 @@ def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     prices_hh, prices_daily = prices()
     system_hh, system_daily = system()
+    system_daily = system_daily.merge(wind_price(prices_hh), on="day", how="left")
     ahead = prices_ahead(prices_daily["day"].iloc[-1])
     numbers = lambda t, n: t.round({c: n for c in t.select_dtypes("number").columns})  # noqa: E731
     files = {
