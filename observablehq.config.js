@@ -65,6 +65,8 @@ const MENUS = [
 // site's blue. The same drawing is the browser-tab icon.
 const WAVE = "M4.5 14c2 0 2.3-6 4.3-6s2.2 8 4.4 8 2.3-6 4.3-6h2";
 const LOGO = `<svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="6" fill="var(--brand)"/><path d="${WAVE}" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+// The local preview's icon. The build swaps it for the files in static/ (scripts/head.mjs), as
+// Google only shows an icon it can fetch.
 // Written without % escapes or # (Framework escapes the % again, and # would end the address).
 const FAVICON = `data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect x='1' y='1' width='22' height='22' rx='6' fill='rgb(29,78,216)'/><path d='${WAVE}' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/></svg>`;
 
