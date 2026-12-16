@@ -63,6 +63,21 @@ def test_a_day_with_wind_but_no_demand_is_left_out(monkeypatch):
     assert daily["wind_share"].tolist() == [25.0]
 
 
+def test_wind_price_weights_the_price_by_wind_output(monkeypatch):
+    # Two half-hours: €100 with 1,000 MW of wind, then €40 with 3,000 MW. Wind's average
+    # is (100 x 1,000 + 40 x 3,000) / 4,000 = €55, below the plain average of €70.
+    times = pd.date_range("2026-11-15 12:00", periods=4, freq="15min", tz="UTC")
+    wind = pd.DataFrame(
+        {"timestamp_utc": times, "region": "ALL", "series": "wind_actual_mw", "value": [900.0, 1100.0, 3000.0, 3000.0]}
+    )
+    prices_hh = pd.DataFrame({"timestamp_utc": times[::2], "price": [100.0, 40.0]})
+    monkeypatch.setattr(export_markets.storage, "load", lambda name: wind)
+
+    daily = export_markets.wind_price(prices_hh)
+
+    assert daily.to_dict("records") == [{"day": "2026-11-15", "wind_price": 55.0}]
+
+
 def entsoe_hours(start, end):
     times = pd.date_range(start, end, freq="h", tz="UTC", inclusive="left")
     return pd.DataFrame(
