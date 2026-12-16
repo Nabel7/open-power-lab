@@ -1,6 +1,26 @@
 {
-  "updated_utc": "2026-12-13T06:20:00Z",
+  "updated_utc": "2026-12-16T06:20:00Z",
   "items": [
+    {
+      "id": "2026-12-15-ecj-dispatch-down-compensation",
+      "date": "2026-12-15",
+      "topic": "Policy",
+      "headline": "EU court ruling could add €141m to wind farm curtailment payments",
+      "summary": "The EU's top court said compensation for wind farms switched off by grid limits must also cover lost market support, and smaller farms should be paid. Aurora Energy Research expects higher consumer bills; the Supreme Court decides.",
+      "source": "The Irish Times",
+      "url": "https://www.irishtimes.com/business/2026/12/15/wind-farms-in-line-for-140m-compensation-after-european-court-ruling/",
+      "added_utc": "2026-12-16T06:20:00Z"
+    },
+    {
+      "id": "2026-12-15-bush-hill-synchronous-condenser-licence",
+      "date": "2026-12-15",
+      "topic": "Grid",
+      "headline": "Utility Regulator grants synchronous condenser licence to Bush Hill Stability",
+      "summary": "The licence was granted on 11 December after a consultation that drew no responses. It is the latest synchronous condenser licence the regulator has issued in Northern Ireland.",
+      "source": "Utility Regulator",
+      "url": "https://www.uregni.gov.uk/news-centre/decision-grant-synchronous-condenser-electricity-generation-licence-bush-hill-stability",
+      "added_utc": "2026-12-16T06:20:00Z"
+    },
     {
       "id": "2026-12-11-moneypoint-47-hours-price-spike",
       "date": "2026-12-11",
