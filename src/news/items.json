@@ -1,6 +1,26 @@
 {
-  "updated_utc": "2026-12-16T06:20:00Z",
+  "updated_utc": "2026-12-17T06:20:00Z",
   "items": [
+    {
+      "id": "2026-12-16-faughan-synchronous-condenser-licence",
+      "date": "2026-12-16",
+      "topic": "Grid",
+      "headline": "Utility Regulator licenses Faughan Stability synchronous condenser",
+      "summary": "The Northern Ireland regulator granted the generation licence on 16 December, after a consultation opened on 17 November drew no responses.",
+      "source": "Utility Regulator",
+      "url": "https://www.uregni.gov.uk/news-centre/decision-grant-synchronous-condenser-electricity-generation-licence-faughan-stability-limited",
+      "added_utc": "2026-12-17T06:20:00Z"
+    },
+    {
+      "id": "2026-12-15-isif-ntr-clean-power-commitments",
+      "date": "2026-12-15",
+      "topic": "Solar",
+      "headline": "State fund commits €115m to NTR clean power vehicles",
+      "summary": "The Ireland Strategic Investment Fund pledged €80m to a clean power fund and €35m to a portfolio of solar and battery projects in Louth, Galway and Offaly.",
+      "source": "The Irish Times",
+      "url": "https://www.irishtimes.com/business/2026/12/15/states-investment-fund-pledges-115m-toward-two-clean-energy-initiatives/",
+      "added_utc": "2026-12-17T06:20:00Z"
+    },
     {
       "id": "2026-12-15-ecj-dispatch-down-compensation",
       "date": "2026-12-15",
