@@ -4,7 +4,9 @@
 // - pinch-zoom allowed (Framework's default viewport has maximum-scale=1, which blocks it);
 // - each wind farm page titled with the farm's name, not the template's "Wind farm";
 // - share-card tags: the page's own title, its address, and the picture
-//   (static/share-card.png, made by scripts/brand/share-card.mjs).
+//   (static/share-card.png, made by scripts/brand/share-card.mjs);
+// - the icon as files (static/, made by scripts/brand/icons.mjs) instead of the drawing written
+//   into the page, which Google can't show beside a search result.
 //
 // Run with: node scripts/head.mjs   (the site build does this after building)
 
@@ -31,6 +33,13 @@ export function farmNames(csv) {
 
 const escape = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
+// The icon links. The SVG comes last: browsers that can show it prefer it.
+const icons = (base) =>
+  `<link rel="icon" href="${base}favicon.ico" sizes="48x48">` +
+  `<link rel="icon" type="image/png" sizes="192x192" href="${base}favicon-192.png">` +
+  `<link rel="icon" type="image/svg+xml" href="${base}favicon.svg">` +
+  `<link rel="apple-touch-icon" href="${base}apple-touch-icon.png">`;
+
 // The finished head for one page's HTML.
 export function finish(html, file, farms = new Map(), base = SITE_URL) {
   const farm = file.match(/^generation\/dispatch-down\/farms\/([^/]+)\.html$/)?.[1];
@@ -46,7 +55,10 @@ export function finish(html, file, farms = new Map(), base = SITE_URL) {
     `<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">` +
     `<meta name="twitter:card" content="summary_large_image">` +
     `<link rel="canonical" href="${url}">`;
+  const drawn = /<link rel="icon" type="image\/svg\+xml" href="data:[^"]*">/;
+  if (!drawn.test(html)) throw new Error(`${file}: no icon link to replace (see FAVICON in observablehq.config.js)`);
   return html
+    .replace(drawn, icons(base))
     .replace(/<html>/, '<html lang="en-IE">')
     .replace(/, maximum-scale=1/, "")
     .replace(/<meta property="og:title" content="[^"]*">/, `<meta property="og:title" content="${title}">`)
