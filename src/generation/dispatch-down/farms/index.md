@@ -4,7 +4,7 @@ title: Farms
 
 <div class="page-head">
   <p class="eyebrow">Farms</p>
-  <h1>Every wind farm, one page each</h1>
+  <h1>Every wind and solar farm, one page each</h1>
   <p class="lede">Search for a farm, or sort by how much it lost. Open one to see its last two weeks half-hour by half-hour, when in the day it's held down, and its month-by-month figures.</p>
 </div>
 

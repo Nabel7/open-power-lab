@@ -76,8 +76,8 @@ const naive = liveScores.find((d) => d.method === "yesterday");
 const targetLabel = new Date(`${target}T12:00Z`).toLocaleDateString("en-IE", {weekday: "long", day: "numeric", month: "long", timeZone: "UTC"});
 
 // A small line in a stat tile.
-const spark = (rows, x, y, colour) =>
-  Plot.plot({
+const spark = (rows, x, y, colour, label) =>
+  Plot.plot({ariaLabel: `Small line chart: ${label}`,
     width: 220,
     height: 34,
     margin: 2,
@@ -168,7 +168,7 @@ const newsDay = (k) => new Date(`${k}T00:00Z`).toLocaleDateString("en-IE", {day:
     <p class="story-links"><a href="./generation/dispatch-down/">This week</a> · <a href="./generation/dispatch-down/history">Ten years</a> · <a href="./generation/dispatch-down/map">Farm map</a> · <a href="./generation/dispatch-down/methods">How we measure it</a></p>
   </div>
   <div class="story-chart">
-    ${resize((width) => Plot.plot({
+    ${resize((width) => Plot.plot({ariaLabel: "Line chart: share of Irish wind turned down, 12-month average, and the same with normal wind",
       width, height: 240, marginLeft: 0, marginRight: 36, marginBottom: 24, style: plotStyle,
       x: {type: "utc", label: null, ticks: 6},
       y: {label: null, axis: "right", grid: true, ticks: 4, tickFormat: (v) => `${v}%`},
@@ -197,7 +197,7 @@ const newsDay = (k) => new Date(`${k}T00:00Z`).toLocaleDateString("en-IE", {day:
     </div>
     <span class="label legend"><span>${key("var(--ink)")}Cleared price</span> <span>${key("var(--brand)")}Our forecast, likely range shaded</span> <a href="./forecasts/prices">Forecasts →</a></span>
   </div>
-  ${resize((width) => Plot.plot({
+  ${resize((width) => Plot.plot({ariaLabel: "Line chart: our day-ahead price forecast for tomorrow with its range, against recent cleared prices",
     width, height: Math.min(340, Math.max(220, width * 0.24)), marginLeft: 0, marginRight: 46, marginTop: 18, marginBottom: 26,
     style: plotStyle,
     x: {type: "utc", label: null, ticks: d3.utcDay, tickFormat: (t) => t.toLocaleDateString("en-IE", {weekday: "short", day: "numeric", timeZone: "Europe/Dublin"})},
@@ -218,20 +218,20 @@ const newsDay = (k) => new Date(`${k}T00:00Z`).toLocaleDateString("en-IE", {day:
   <a class="line" href="./markets/day-ahead">
     <span class="what">Day-ahead average<small>${shortDay(priceDay.day)} · range ${eurMwh(priceDay.low)} – ${eurMwh(priceDay.high)}</small></span>
     <span class="v">${eurMwh(priceDay.avg)}</span>
-    <span class="d ${change >= 0 ? "up" : "down"}">${change >= 0 ? "▲" : "▼"} ${eurMwh(Math.abs(change))}</span>
-    <span class="spark">${spark(daily30, "day", "avg", COLOURS.price)}</span>
+    <span class="d ${change >= 0 ? "up" : "down"}">${change >= 0 ? "▲" : "▼"} ${eurMwh(Math.abs(change))} vs ${shortDay(pricePrev.day)}</span>
+    <span class="spark">${spark(daily30, "day", "avg", COLOURS.price, "day-ahead average price, last 30 days")}</span>
   </a>
   <a class="line" href="./generation/wind">
     <span class="what">Wind share of demand<small>${shortDay(systemDay.day)} · ${gwh(systemDay.wind_mwh)} of ${gwh(systemDay.demand_mwh)}</small></span>
     <span class="v">${systemDay.wind_share.toFixed(0)}%</span>
     <span class="d"></span>
-    <span class="spark">${spark(share30, "day", "wind_share", COLOURS.wind)}</span>
+    <span class="spark">${spark(share30, "day", "wind_share", COLOURS.wind, "wind share of demand, last 30 days")}</span>
   </a>
   <a class="line" href="./generation/dispatch-down/history">
     <span class="what">Wind turned down, last 12 months<small>${percent(last12.adjusted)} with normal wind · to ${d3.utcFormat("%b %Y")(last12.month)}</small></span>
     <span class="v">${percent(last12.reported)}</span>
     <span class="d"></span>
-    <span class="spark">${spark(rolling.slice(-60), "month", "reported", "var(--ink-muted)")}</span>
+    <span class="spark">${spark(rolling.slice(-60), "month", "reported", "var(--ink-muted)", "share of wind turned down, 12-month average")}</span>
   </a>
   <a class="line" href="./forecasts/prices">
     <span class="what">Forecast accuracy, live<small>Average miss over ${ours.days} days, against ${eurMwh(naive.MAE)} for "same as yesterday"</small></span>
@@ -248,7 +248,7 @@ const newsDay = (k) => new Date(`${k}T00:00Z`).toLocaleDateString("en-IE", {day:
       <span class="label">Battery fleet</span>
       <strong>${batteryMeta.batteries} batteries, ${d3.format(",.0f")(batteryMeta.size_mw)} MW, buying cheap and selling at the peak</strong>
       <p>When the island's grid batteries charge and discharge, hour by hour, and what that's worth at day-ahead prices.</p>
-      ${resize((width) => Plot.plot({width, height: 110, marginLeft: 30, marginBottom: 20, style: plotStyle,
+      ${resize((width) => Plot.plot({ariaLabel: "Bar chart: average battery charging and discharging by hour of the day", width, height: 110, marginLeft: 30, marginBottom: 20, style: plotStyle,
         x: {label: null, ticks: [0, 6, 12, 18], tickFormat: (h) => `${String(h).padStart(2, "0")}:00`},
         y: {label: null, grid: true, ticks: 3},
         marks: [Plot.rectY(byHour, {x1: "hour", x2: (d) => d.hour + 1, y: "net", fill: (d) => (d.net >= 0 ? COLOURS.discharge : COLOURS.charge), inset: 0.5}), Plot.ruleY([0], {stroke: "var(--line-strong)"})]}))}

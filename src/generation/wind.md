@@ -86,7 +86,7 @@ const months = d3
 <div class="card">
   <div class="card-head"><span class="label">Wind and demand</span><span class="label">MW, half-hourly</span></div>
   ${resize((width) =>
-    Plot.plot({
+    Plot.plot({ariaLabel: "Line chart: wind output and demand, half-hourly",
       width,
       height: 280,
       marginLeft: 46,
@@ -115,7 +115,7 @@ const months = d3
   <div class="card">
     <div class="card-head"><span class="label">Forecast and actual wind</span><span class="label">MW, half-hourly</span></div>
     ${resize((width) =>
-      Plot.plot({
+      Plot.plot({ariaLabel: "Line chart: forecast and actual wind, half-hourly",
         width,
         height: 260,
         marginLeft: 46,
@@ -137,7 +137,7 @@ const months = d3
     <div class="card">
       <div class="card-head"><span class="label">Daily forecast bias, past year</span><span class="label">MW, forecast minus actual</span></div>
       ${resize((width) =>
-        Plot.plot({
+        Plot.plot({ariaLabel: "Chart: daily EirGrid forecast bias over the past year",
           width,
           height: 220,
           marginLeft: 46,
@@ -154,7 +154,7 @@ const months = d3
     <div class="card">
       <div class="card-head"><span class="label">Wind share of demand, past year</span><span class="label">% per day</span></div>
       ${resize((width) =>
-        Plot.plot({
+        Plot.plot({ariaLabel: "Chart: wind share of demand each day over the past year",
           width,
           height: 220,
           marginLeft: 36,
