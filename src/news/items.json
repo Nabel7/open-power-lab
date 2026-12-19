@@ -1,6 +1,16 @@
 {
-  "updated_utc": "2026-12-18T06:20:00Z",
+  "updated_utc": "2026-12-19T06:20:00Z",
   "items": [
+    {
+      "id": "2026-12-18-celtic-interconnector-q4-2028-grant-extended",
+      "date": "2026-12-18",
+      "topic": "Grid",
+      "headline": "Celtic Interconnector still on track for Q4 2028 as EU grant period extended",
+      "summary": "The EU grant period now runs to September 2029, for close-out paperwork only. The €530.7m funding and the Q4 2028 start are unchanged, and 181 km of marine cable is laid.",
+      "source": "EirGrid",
+      "url": "https://www.eirgrid.ie/news/celtic-interconnector-commercial-operation-remains-targeted-q4-2028-following-extension-eu",
+      "added_utc": "2026-12-19T06:20:00Z"
+    },
     {
       "id": "2026-12-17-ward-substation-critical-infrastructure",
       "date": "2026-12-17",
