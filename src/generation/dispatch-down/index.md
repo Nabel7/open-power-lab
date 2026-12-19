@@ -262,7 +262,7 @@ const dots = farmMonthly
     <div class="card grid-colspan-2">
       <div class="card-head"><span class="label">Energy lost each day</span><span class="label">GWh · all-island · ${monthName(month)}</span></div>
       ${resize((width) =>
-        Plot.plot({
+        Plot.plot({ariaLabel: "Bar chart: energy lost to dispatch down each day, all-island, by cause",
           width,
           height: 300,
           marginLeft: 32,
@@ -288,7 +288,7 @@ const dots = farmMonthly
     <a class="card" href="./map" style="display: flex; flex-direction: column;">
       <div class="card-head"><span class="label">Where</span><span class="label">Open the map →</span></div>
       ${resize((width) =>
-        Plot.plot({
+        Plot.plot({ariaLabel: "Chart: where wind is turned down, by region",
           width,
           height: 300,
           margin: 4,
@@ -332,7 +332,7 @@ const byMonth = monthly.filter((d) => d.region !== "ALL" && shownMonths.has(+d.m
   </div>
   <div class="card">
     ${resize((width) =>
-      Plot.plot({
+      Plot.plot({ariaLabel: "Bar chart: share of available wind turned down each month, Ireland and Northern Ireland",
         width,
         height: 220,
         marginLeft: 36,

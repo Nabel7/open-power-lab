@@ -4,7 +4,7 @@ title: Sources and licences
 
 ```js
 import "./components/shell.js";
-import {irishTime} from "./components/format.js";
+import {irishTime, longDay, asDay} from "./components/format.js";
 
 const latest = FileAttachment("data/markets/latest.json").json();
 const meta = FileAttachment("generation/dispatch-down/data/meta.json").json();
@@ -19,7 +19,7 @@ const positions = FileAttachment("generation/dispatch-down/data/farm_locations.c
   <p class="lede">Where the figures on this site come from, how often they're updated, and the credits each source asks for.</p>
   <div class="meta">
     <span>Market data to ${irishTime(new Date(latest.system_last_utc))}</span>
-    <span>Dispatch down data ${meta.first_day} to ${meta.last_day}</span>
+    <span>Dispatch down data ${longDay(asDay(meta.first_day))} to ${longDay(asDay(meta.last_day))}</span>
   </div>
 </div>
 
@@ -31,7 +31,7 @@ const positions = FileAttachment("generation/dispatch-down/data/farm_locations.c
 |---|---|---|---|---|
 | Day-ahead prices and volumes | SEMOpx auction results, published by SEMO | 30 min | 1 year | Daily |
 | Today's and tomorrow's day-ahead prices | [ENTSO-E Transparency Platform](https://transparency.entsoe.eu), until SEMO's results arrive | 60 min | Until SEMO publishes | Daily |
-| Wind output, EirGrid wind forecast, demand | EirGrid [Smart Grid Dashboard](https://www.smartgriddashboard.com) | 15 min | 1 year | Daily |
+| Wind output, EirGrid wind forecast, demand | EirGrid [Smart Grid Dashboard](https://www.smartgriddashboard.com) | 15 min at source; half-hourly and daily here | 1 year of days, 60 days of half-hours | Daily |
 | Wind farm dispatch instructions, availability, metered output, unit list | SEMO balancing market reports BM-037, BM-101, BM-086, BM-091 | Per instruction, 30 min | Since September 2026 | Daily |
 | Battery availability and metered output | The same SEMO reports, for units listed as battery storage | 30 min | Since September 2026 | Daily |
 | Battery day-ahead orders | Each unit's cleared orders in SEMOpx's day-ahead results | 30 min | 1 year | Daily |

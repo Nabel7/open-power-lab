@@ -196,7 +196,7 @@ const newestCard = newest ? html`<div class="card">
       <span class="label">Made ${irishClock(new Date(newest.info.made_at_utc))} Irish time, ${newest.info.in_time ? "before" : "after"} the ${irishClock(new Date(newest.info.cutoff_utc))} cut-off · <a href=${savedAt(newest.info.day)}>when it was saved</a></span>
     </div>
     ${resize((width) =>
-      Plot.plot({
+      Plot.plot({ariaLabel: "Line chart: our latest day-ahead price forecast and its range, with the result once known",
         width,
         height: 280,
         marginLeft: 42,
@@ -285,7 +285,7 @@ ${recordCard}
   <div class="card-head"><span class="label">One day's forecast</span><span class="label">€/MWh, Irish time · shaded: our 80% range</span></div>
   <div class="toolbar" style="margin: 0 0 0.5rem;">${dayInput}${worstButton}</div>
   ${resize((width) =>
-    Plot.plot({
+    Plot.plot({ariaLabel: "Line chart: our price forecast against the actual prices, for one day",
       width,
       height: 300,
       marginLeft: 42,
@@ -304,7 +304,7 @@ ${recordCard}
   )}
   <p class="label" style="margin-top: 0.4rem;"><span>${key("var(--ink)")}Actual</span><span>${key(COLOURS.price)}${label("chronos2_wind")}: missed by ${eurMwh(chosen.chronos2_wind)}</span><span>${key(METHOD_COLOURS.lear_wind)}${label("lear_wind")}: ${eurMwh(chosen.lear_wind)}</span><span>${key(METHOD_COLOURS.week_average)}${label("week_average")}: ${eurMwh(chosen.week_average)}</span></p>
   ${resize((width) =>
-    Plot.plot({
+    Plot.plot({ariaLabel: "Line chart: EirGrid's wind forecast for the day",
       width,
       height: 110,
       marginLeft: 42,
@@ -323,7 +323,7 @@ ${recordCard}
 <div class="card" style="margin-top: 0.75rem;">
   <div class="card-head"><span class="label">Average miss, day by day</span><span class="label">€/MWh, lower is better</span></div>
   ${resize((width) =>
-    Plot.plot({
+    Plot.plot({ariaLabel: "Line chart: average price forecast miss, day by day, for each method",
       width,
       height: 240,
       marginLeft: 42,

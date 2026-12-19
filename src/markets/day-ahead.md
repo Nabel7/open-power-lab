@@ -151,7 +151,7 @@ if (aheadDays.length && pricesAhead.length) {
     <div class="card">
       <div class="card-head"><span class="label"><span>${key("var(--ink-faint)")}SEMO, half-hourly</span> <span>${key(COLOURS.price)}ENTSO-E, hourly</span></span><span class="label">€/MWh · Irish time</span></div>
       ${resize((width) =>
-        Plot.plot({
+        Plot.plot({ariaLabel: "Line chart: day-ahead price by half-hour for the chosen day",
           width,
           height: 240,
           marginLeft: 42,
@@ -205,7 +205,7 @@ ${eurMwh(d.price)}/MWh · ${d.source}`}))
 <div class="card">
   <div class="card-head"><span class="label">Daily average price</span><span class="label">€/MWh · shaded: the day's lowest to highest half-hour</span></div>
   ${resize((width) =>
-    Plot.plot({
+    Plot.plot({ariaLabel: "Chart: daily average day-ahead price, with each day's lowest to highest half-hour shaded",
       width,
       height: 280,
       marginLeft: 42,
@@ -225,7 +225,7 @@ ${eurMwh(d.price)}/MWh · ${d.source}`}))
 <div class="card" style="margin-top: 0.75rem;">
   <div class="card-head"><span class="label">Every half-hour</span><span class="label">Each column is a day, each row a half-hour (Irish time). Darker is dearer.</span></div>
   ${resize((width) =>
-    Plot.plot({
+    Plot.plot({ariaLabel: "Heatmap: day-ahead price for every half-hour of every day, darker is dearer",
       width,
       height: 340,
       marginLeft: 46,
@@ -251,7 +251,7 @@ ${eurMwh(d.price)}/MWh · ${d.source}`}))
   <div class="card">
     <div class="card-head"><span class="label">Volume by zone</span><span class="label">GWh per day</span></div>
     ${resize((width) =>
-      Plot.plot({
+      Plot.plot({ariaLabel: "Bar chart: day-ahead volume traded each day, Ireland and Northern Ireland",
         width,
         height: 240,
         marginLeft: 36,
@@ -270,7 +270,7 @@ ${eurMwh(d.price)}/MWh · ${d.source}`}))
   <div class="card">
     <div class="card-head"><span class="label">Average price by time of day</span><span class="label">€/MWh, over the chosen range</span></div>
     ${resize((width) =>
-      Plot.plot({
+      Plot.plot({ariaLabel: "Line chart: average day-ahead price by time of day",
         width,
         height: 240,
         marginLeft: 42,

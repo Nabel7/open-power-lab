@@ -66,7 +66,7 @@ const operators = d3
 <div class="page-head">
   <p class="crumbs">Markets / Batteries</p>
   <h1>Batteries</h1>
-  <p class="lede">The island's ${meta.batteries} grid batteries, ${d3.format(",.0f")(meta.size_mw)} MW in all: when they charge and discharge, and what that energy is worth at day-ahead prices.</p>
+  <p class="lede">The ${meta.batteries} grid batteries in the market data, ${d3.format(",.0f")(meta.size_mw)} MW in all: when they charge and discharge, and what that energy is worth at day-ahead prices.</p>
   <div class="meta">
     <span>Metered data ${longDay(new Date(meta.metered_first_utc))} to ${longDay(new Date(meta.metered_last_utc))}</span>
     <span>Day-ahead orders for the past year</span>
@@ -99,7 +99,7 @@ const operators = d3
 <div class="card">
   <div class="card-head"><span class="label">Charging when cheap, discharging when dear: the last 14 days</span><span class="label">All batteries, MW, half-hourly</span></div>
   ${resize((width) =>
-    Plot.plot({
+    Plot.plot({ariaLabel: "Chart: all batteries' charging and discharging, half-hourly, last 14 days",
       width,
       height: 220,
       marginLeft: 46,
@@ -115,7 +115,7 @@ const operators = d3
     })
   )}
   ${resize((width) =>
-    Plot.plot({
+    Plot.plot({ariaLabel: "Line chart: day-ahead price over the same 14 days",
       width,
       height: 150,
       marginLeft: 46,
@@ -135,7 +135,7 @@ const operators = d3
   <div class="card">
     <div class="card-head"><span class="label">When in the day they work</span><span class="label">Average MW by hour, Irish time</span></div>
     ${resize((width) =>
-      Plot.plot({
+      Plot.plot({ariaLabel: "Bar chart: average battery charging and discharging by hour of the day",
         width,
         height: 220,
         marginLeft: 40,
@@ -154,7 +154,7 @@ const operators = d3
   <div class="card">
     <div class="card-head"><span class="label">Day-ahead price by hour</span><span class="label">Average €/MWh, same period</span></div>
     ${resize((width) =>
-      Plot.plot({
+      Plot.plot({ariaLabel: "Line chart: average day-ahead price by hour of the day",
         width,
         height: 220,
         marginLeft: 40,
@@ -224,7 +224,7 @@ Inputs.table(rows, {
     <div class="card">
       <div class="card-head"><span class="label">Energy</span><span class="label">GWh per month</span></div>
       ${resize((width) =>
-        Plot.plot({
+        Plot.plot({ariaLabel: "Bar chart: energy the batteries sold and bought each month",
           width,
           height: 220,
           marginLeft: 36,
@@ -242,7 +242,7 @@ Inputs.table(rows, {
     <div class="card">
       <div class="card-head"><span class="label">Day-ahead trading value</span><span class="label">Sales minus purchases, € per month</span></div>
       ${resize((width) =>
-        Plot.plot({
+        Plot.plot({ariaLabel: "Bar chart: day-ahead trading value each month",
           width,
           height: 220,
           marginLeft: 46,

@@ -128,7 +128,7 @@ const windStory =
     <span class="label"><span>${key(REPORTED)}Reported, 12-month average</span> <span>${key(ADJUSTED)}Weather-adjusted</span> <span>${key("var(--line-strong)")}Each month</span></span>
   </div>
   ${resize((width) =>
-    Plot.plot({
+    Plot.plot({ariaLabel: "Line chart: share of available wind turned down since 2016, reported and weather-adjusted",
       width,
       height: 320,
       marginLeft: 36,
@@ -162,7 +162,7 @@ const windStory =
     <span class="label"><span>${key(COLOURS.wind)}Windier</span> <span>${key("var(--ink-faint)")}Calmer</span></span>
   </div>
   ${resize((width) =>
-    Plot.plot({
+    Plot.plot({ariaLabel: "Bar chart: how windy each month was against normal for the time of year",
       width,
       height: 140,
       marginLeft: 36,
@@ -214,7 +214,7 @@ const windStory =
   </div>
   <div class="card">
     ${resize((width) =>
-      Plot.plot({
+      Plot.plot({ariaLabel: "Bar chart: share of wind turned down each year, by cause",
         width,
         height: 260,
         marginLeft: 36,
@@ -272,7 +272,7 @@ Inputs.table(years.slice().reverse(), {
     <div class="card">
       <div class="card-head"><span class="label">Normal wind by month</span><span class="label">Capacity factor, ERA5 2000–2025</span></div>
       ${resize((width) =>
-        Plot.plot({
+        Plot.plot({ariaLabel: "Bar chart: normal wind by month of the year",
           width,
           height: 200,
           marginLeft: 36,
@@ -289,7 +289,7 @@ Inputs.table(years.slice().reverse(), {
     <div class="card">
       <div class="card-head"><span class="label">Share turned down at the same wind</span><span class="label">${meta.season_wind_cf_pct}% capacity factor, ${meta.season_level_year} level</span></div>
       ${resize((width) =>
-        Plot.plot({
+        Plot.plot({ariaLabel: "Bar chart: share turned down at the same wind, by month",
           width,
           height: 200,
           marginLeft: 36,

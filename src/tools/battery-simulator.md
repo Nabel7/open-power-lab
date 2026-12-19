@@ -137,7 +137,7 @@ const topName = batteryUnits.find((d) => d.unit === topReal.unit)?.name ?? topRe
 <div class="card">
   <div class="card-head"><span class="label">Revenue each day</span><span class="label">€, best possible</span></div>
   ${resize((width) =>
-    Plot.plot({
+    Plot.plot({ariaLabel: "Bar chart: best possible battery revenue each day",
       width,
       height: 240,
       marginLeft: 46,
@@ -161,7 +161,7 @@ const topName = batteryUnits.find((d) => d.unit === topReal.unit)?.name ?? topRe
   <div class="card">
     <div class="card-head"><span class="label">A typical day</span><span class="label">How often it charges or discharges at each time</span></div>
     ${resize((width) =>
-      Plot.plot({
+      Plot.plot({ariaLabel: "Bar chart: how often the battery charges or discharges at each time of day",
         width,
         height: 230,
         marginLeft: 40,

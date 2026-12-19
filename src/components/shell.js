@@ -112,6 +112,8 @@ Promise.all([latestFile.json(), ddFile.csv({typed: true})]).then(([d, dd]) => {
   // EirGrid's wind and demand readings, only while they're recent: when their feed is down
   // (as from 11 Dec 2026) the strip leaves them out rather than show figures days old.
   const systemFresh = Date.now() - Date.parse(d.system_last_utc) < 2 * 864e5;
+  // The reading's own day and time, so it never reads as live: "2 Dec 23:30".
+  const latestAt = at(d.system_last_utc, {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hour12: false}).replace(",", "");
   const items = [
     ...(ahead ? [link("markets/day-ahead", `${aheadName} ${day(ahead.day)}`, `<b>${euro(ahead.avg)}</b>/MWh`)] : []),
     link("markets/day-ahead", `Day-ahead ${day(d.price_day)}`, `<b>${euro(d.price_avg)}</b>/MWh <span class="${up ? "up" : "down"}">${up ? "▲" : "▼"} ${euro(Math.abs(d.price_avg_change))}</span>`),
@@ -120,8 +122,8 @@ Promise.all([latestFile.json(), ddFile.csv({typed: true})]).then(([d, dd]) => {
     ...(systemFresh
       ? [
           link("generation/wind", `Wind ${day(d.system_day)}`, `<b>${d.wind_share.toFixed(0)}%</b> of demand`),
-          link("generation/wind", `Wind ${at(d.system_last_utc, {hour: "2-digit", minute: "2-digit"})}`, `<b>${number(d.wind_mw)}</b> MW`),
-          link("generation/wind", "Demand", `<b>${number(d.demand_mw)}</b> MW`)
+          link("generation/wind", `Wind ${latestAt}`, `<b>${number(d.wind_mw)}</b> MW`),
+          link("generation/wind", `Demand ${latestAt}`, `<b>${number(d.demand_mw)}</b> MW`)
         ]
       : []),
     link("generation/dispatch-down/", `Wind turned down, ${monthName}`, `<b>${month.dispatch_down_pct.toFixed(1)}%</b>`)

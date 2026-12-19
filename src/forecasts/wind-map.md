@@ -377,7 +377,7 @@ Plot.legend({
   ${resize((width) =>
     forecast.error
       ? html`<p class="muted">No forecast to show.</p>`
-      : Plot.plot({
+      : Plot.plot({ariaLabel: "Line chart: forecast average wind speed at the wind farms over the next three days",
           width,
           height: 240,
           marginLeft: 36,

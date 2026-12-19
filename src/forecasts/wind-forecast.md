@@ -41,7 +41,7 @@ const theDay = halfhours.filter((d) => +d.day === +chosen.day);
 <div class="page-head">
   <p class="crumbs">Forecasts / EirGrid's wind forecast</p>
   <h1>How good is EirGrid's wind forecast?</h1>
-  <p class="lede">EirGrid forecasts every wind farm's output about four times a day, up to four days ahead, and the market trades on it. Every version since August is kept here and scored against what the farms could have produced. The forecast the market had before the day-ahead auction missed by <strong>${mw(meta.day_ahead.mae_mw)}</strong> on average: about ${share(meta.day_ahead.mae_mw)} of the wind available.</p>
+  <p class="lede">EirGrid forecasts every wind farm's output about four times a day, up to four days ahead, and the market trades on it. Every version is kept, and each is scored against what the farms could have produced, from ${longDay(asDay(meta.first_day))}. The forecast the market had before the day-ahead auction missed by <strong>${mw(meta.day_ahead.mae_mw)}</strong> on average: about ${share(meta.day_ahead.mae_mw)} of the wind available.</p>
   <div class="meta">
     <span>${meta.days} trading days, ${longDay(asDay(meta.first_day))} to ${longDay(asDay(meta.last_day))}</span>
     <span>The market's ${meta.farms} wind farms</span>
@@ -74,7 +74,7 @@ const theDay = halfhours.filter((d) => +d.day === +chosen.day);
 <div class="card">
   <div class="card-head"><span class="label">Average miss against hours ahead</span><span class="label">MW · every version, every half-hour · shaded: the hours the day-ahead auction's forecast covers</span></div>
   ${resize((width) =>
-    Plot.plot({
+    Plot.plot({ariaLabel: "Chart: EirGrid's average wind forecast miss against hours ahead",
       width,
       height: 280,
       marginLeft: 46,
@@ -98,7 +98,7 @@ const theDay = halfhours.filter((d) => +d.day === +chosen.day);
   <div class="card-head"><span class="label">One day</span><span class="label">MW, Irish time · shaded: available power the farms weren't allowed to produce</span></div>
   <div class="toolbar" style="margin: 0 0 0.5rem;">${dayInput}${worstButton}</div>
   ${resize((width) =>
-    Plot.plot({
+    Plot.plot({ariaLabel: "Line chart: available and produced wind power against EirGrid's forecasts, for one day",
       width,
       height: 300,
       marginLeft: 46,
@@ -123,7 +123,7 @@ const theDay = halfhours.filter((d) => +d.day === +chosen.day);
 <div class="card" style="margin-top: 0.75rem;">
   <div class="card-head"><span class="label">The day-ahead forecast's miss, day by day</span><span class="label">MW · bars: day-ahead · dots: latest</span></div>
   ${resize((width) =>
-    Plot.plot({
+    Plot.plot({ariaLabel: "Chart: the day-ahead wind forecast's miss, day by day",
       width,
       height: 220,
       marginLeft: 46,
@@ -165,7 +165,7 @@ Inputs.table([...monthly].reverse(), {
     <div class="step">
       <span class="label"><span>1</span><span>Every version</span></span>
       <h3>Kept as published</h3>
-      <p>EirGrid revises its forecast for each wind farm about four times a day. We hold every version since August 2026, timestamped as published.</p>
+      <p>EirGrid revises its forecast for each wind farm about four times a day. We hold every version since August 2026, timestamped as published. Scoring starts on ${longDay(asDay(meta.first_day))}.</p>
     </div>
     <div class="step">
       <span class="label"><span>2</span><span>The truth</span></span>

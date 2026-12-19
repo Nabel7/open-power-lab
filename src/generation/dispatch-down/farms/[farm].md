@@ -104,7 +104,7 @@ const recentMax = d3.max(halfHours, (d) => d.available) || 1;
 <div class="card">
   <div class="card-head"><span class="label">Output vs availability</span><span class="label">MW · your local time</span></div>
   ${resize((width) =>
-    Plot.plot({
+    Plot.plot({ariaLabel: "Line chart: the farm's output against its available power, last two weeks",
       width,
       height: 300,
       marginLeft: 40,
@@ -170,7 +170,7 @@ const reasonColour = {domain: ["Constraint", "Curtailment"], range: [COLOURS.con
   <div class="card">
     <div class="card-head"><span class="label">Energy lost each day</span><span class="label">MWh · ${period}</span></div>
     ${resize((width) =>
-      Plot.plot({
+      Plot.plot({ariaLabel: "Bar chart: energy lost each day at this farm",
         width,
         height: 260,
         marginLeft: 44,
@@ -191,7 +191,7 @@ const reasonColour = {domain: ["Constraint", "Curtailment"], range: [COLOURS.con
   <div class="card">
     <div class="card-head"><span class="label">When in the day</span><span class="label">MWh by hour · Irish time</span></div>
     ${resize((width) =>
-      Plot.plot({
+      Plot.plot({ariaLabel: "Bar chart: energy lost by hour of the day at this farm",
         width,
         height: 260,
         marginLeft: 44,
