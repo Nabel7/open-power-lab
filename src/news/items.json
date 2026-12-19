@@ -1,6 +1,56 @@
 {
-  "updated_utc": "2026-12-16T06:20:00Z",
+  "updated_utc": "2026-12-19T06:20:00Z",
   "items": [
+    {
+      "id": "2026-12-18-celtic-interconnector-q4-2028-grant-extended",
+      "date": "2026-12-18",
+      "topic": "Grid",
+      "headline": "Celtic Interconnector still on track for Q4 2028 as EU grant period extended",
+      "summary": "The EU grant period now runs to September 2029, for close-out paperwork only. The €530.7m funding and the Q4 2028 start are unchanged, and 181 km of marine cable is laid.",
+      "source": "EirGrid",
+      "url": "https://www.eirgrid.ie/news/celtic-interconnector-commercial-operation-remains-targeted-q4-2028-following-extension-eu",
+      "added_utc": "2026-12-19T06:20:00Z"
+    },
+    {
+      "id": "2026-12-17-ward-substation-critical-infrastructure",
+      "date": "2026-12-17",
+      "topic": "Grid",
+      "headline": "Ward 400 kV substation gets critical infrastructure status",
+      "summary": "Designation under the Critical Infrastructure Act, 2026 should speed delivery of the Fingal to East Meath grid reinforcement north of Dublin, which EirGrid says will serve new demand and connect more renewables.",
+      "source": "EirGrid",
+      "url": "https://www.eirgrid.ie/news/eirgrid-welcomes-critical-infrastructure-status-ward-substation",
+      "added_utc": "2026-12-18T06:20:00Z"
+    },
+    {
+      "id": "2026-12-17-ur-remit-enforcement-consultation",
+      "date": "2026-12-17",
+      "topic": "Policy",
+      "headline": "Utility Regulator consults on how it will enforce wholesale market abuse rules",
+      "summary": "Northern Ireland's regulator seeks views on two draft policies: how it investigates suspected REMIT breaches and how it sets financial penalties. They apply to firms active in wholesale energy markets.",
+      "source": "Utility Regulator",
+      "url": "https://www.uregni.gov.uk/news-centre/consultation-proposed-enforcement-policies-relating-regulation-wholesale-energy-market",
+      "added_utc": "2026-12-18T06:20:00Z"
+    },
+    {
+      "id": "2026-12-16-faughan-synchronous-condenser-licence",
+      "date": "2026-12-16",
+      "topic": "Grid",
+      "headline": "Utility Regulator licenses Faughan Stability synchronous condenser",
+      "summary": "The Northern Ireland regulator granted the generation licence on 16 December, after a consultation opened on 17 November drew no responses.",
+      "source": "Utility Regulator",
+      "url": "https://www.uregni.gov.uk/news-centre/decision-grant-synchronous-condenser-electricity-generation-licence-faughan-stability-limited",
+      "added_utc": "2026-12-17T06:20:00Z"
+    },
+    {
+      "id": "2026-12-15-isif-ntr-clean-power-commitments",
+      "date": "2026-12-15",
+      "topic": "Solar",
+      "headline": "State fund commits €115m to NTR clean power vehicles",
+      "summary": "The Ireland Strategic Investment Fund pledged €80m to a clean power fund and €35m to a portfolio of solar and battery projects in Louth, Galway and Offaly.",
+      "source": "The Irish Times",
+      "url": "https://www.irishtimes.com/business/2026/12/15/states-investment-fund-pledges-115m-toward-two-clean-energy-initiatives/",
+      "added_utc": "2026-12-17T06:20:00Z"
+    },
     {
       "id": "2026-12-15-ecj-dispatch-down-compensation",
       "date": "2026-12-15",
