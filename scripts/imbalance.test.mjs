@@ -1,7 +1,7 @@
 // Run with: node --test scripts/
 import assert from "node:assert/strict";
 import test from "node:test";
-import {tradingDay, dayBefore, parseReport, halfHours} from "../src/components/imbalance.js";
+import {tradingDay, dayBefore, parseReport, halfHours, parseDayAhead} from "../src/components/imbalance.js";
 
 test("a trading day starts at 23:00 Irish time", () => {
   assert.equal(tradingDay(new Date("2026-12-19T22:59Z")), "2026-12-19");
@@ -31,4 +31,29 @@ test("a day's files are listed, fetched and put in time order", async () => {
   };
   const rows = await halfHours("2026-12-20", get);
   assert.deepEqual(rows.map((d) => d.start.toISOString()), ["2026-12-19T23:00:00.000Z", "2026-12-19T23:30:00.000Z"]);
+});
+
+const DAY_AHEAD = `<HarmonisedPriceDocument>
+  <DocumentTimeInterval v="2026-12-19T23:00Z/2026-12-20T23:00Z" />
+  <BiddingAreaTimeSeries>
+    <BiddingArea v="10Y1001A1001A016" codingScheme="A01" />
+    <Period><TimeInterval v="2026-12-19T23:00Z/2026-12-20T23:00Z" /><Resolution v="PT60M" />
+      <Interval><StartTime v="23:00" /><MarketPriceRoundedAmount v="999" /></Interval>
+    </Period>
+  </BiddingAreaTimeSeries>
+  <BiddingAreaTimeSeries>
+    <BiddingArea v="10YIE-1001A00010" codingScheme="A01" />
+    <Period><TimeInterval v="2026-12-19T23:00Z/2026-12-20T23:00Z" /><Resolution v="PT60M" />
+      <Interval><StartTime v="23:00" /><MarketPriceRoundedAmount v="151.57" /></Interval>
+      <Interval><StartTime v="00:00" /><MarketPriceRoundedAmount v="155.32" /></Interval>
+    </Period>
+  </BiddingAreaTimeSeries>
+</HarmonisedPriceDocument>`;
+
+test("SEMO's hourly day-ahead file gives Ireland's prices, hour by hour", () => {
+  assert.deepEqual(parseDayAhead(DAY_AHEAD), [
+    {start: new Date("2026-12-19T23:00Z"), price: 151.57},
+    {start: new Date("2026-12-20T00:00Z"), price: 155.32}
+  ]);
+  assert.deepEqual(parseDayAhead("<HarmonisedPriceDocument/>"), []);
 });
