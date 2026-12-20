@@ -8,7 +8,10 @@ import {escapeHtml} from "./format.js";
 const header = document.querySelector("#observablehq-header");
 
 // The site's root URL, from the logo link (Framework makes it relative to this page).
-const root = new URL(header.querySelector(".brand").getAttribute("href"), location.href);
+// Resolved against the page's base, not its address: the not-found page is served at any
+// address (/farms/x) but has <base href="/">, so the address would put the root one folder too
+// deep. On every other page the two are the same.
+const root = new URL(header.querySelector(".brand").getAttribute("href"), document.baseURI);
 const here = "/" + location.href.slice(root.href.length).replace(/[?#].*$/, "").replace(/(index)?(\.html)?$/, "");
 
 // ---- Menus ----------------------------------------------------------------------------
