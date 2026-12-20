@@ -39,6 +39,8 @@ For every wind farm and half-hour, we combine the market operator's dispatch ins
 
 Days and months are Irish clock time.
 
+SEMO publishes each day's meter readings twice: a next-day file, which sometimes shows a farm at zero for the whole day, and a corrected file five days later, which we use as soon as it is out. Where a farm read zero all day while it declared itself available and the corrected file isn't there to fix it (mostly 7 Sep to 16 Oct 2026, plus 6 Nov 2026), we flag the farm-day and leave it out of any figure about a single farm or a single day, such as farm pages, the farms list, the worst farms and the worst days, while island and regional totals stay as they are because the effect there is tiny.
+
 </div>
 
 <div class="section">

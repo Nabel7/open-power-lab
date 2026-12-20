@@ -12,26 +12,49 @@ title: Wind farm
 
 ```js
 import "../../../components/shell.js";
+import {isFlagged} from "../../../components/flags.js";
 import {COLOURS, REGION_NAMES, monthName, dayName, percent, energy, euros, shareDown, key, reasonKey, plotStyle} from "../../../components/format.js";
 
 const farm = FileAttachment(`../data/farms/${observable.params.farm}.json`).json();
 const farmList = FileAttachment("../data/farms.csv").csv({typed: true});
+const farmDaily = FileAttachment("../data/farm_daily.csv").csv({typed: true});
 ```
 
 ```js
 // The browser tab shows the farm's name.
 document.title = `${farm.name} | Dispatch down | Open Power Lab`;
 
+// Days when the meter read zero all day and SEMO's corrected file isn't there to fix it:
+// we leave them out of every figure for this farm.
+const leftOut = new Set(farm.uncorrected_zero_days ?? []);
+const daily = farm.daily.filter((d) => !leftOut.has(d.day));
+
 // Totals over everything we have for this farm.
-const lost = d3.sum(farm.daily, (d) => d.lost_mwh);
-const produced = d3.sum(farm.daily, (d) => d.produced_mwh);
-const constraint = d3.sum(farm.daily, (d) => d.constraint_mwh);
-const value = d3.sum(farm.daily, (d) => d.lost_value_eur);
-const pct = shareDown(farm.daily);
+const lost = d3.sum(daily, (d) => d.lost_mwh);
+const produced = d3.sum(daily, (d) => d.produced_mwh);
+const constraint = d3.sum(daily, (d) => d.constraint_mwh);
+const value = d3.sum(daily, (d) => d.lost_value_eur);
+const pct = shareDown(daily);
 const constraintShare = lost > 0 ? constraint / lost : 0;
 
-// Where it ranks among all farms, by energy lost.
-const byFarm = d3.rollups(farmList, (v) => d3.sum(v, (d) => d.lost_mwh), (d) => d.farm_id);
+// By month, from the days we keep.
+const monthly = d3.rollups(daily, (v) => ({
+  month: new Date(v[0].day.slice(0, 7)),
+  produced_mwh: d3.sum(v, (d) => d.produced_mwh),
+  constraint_mwh: d3.sum(v, (d) => d.constraint_mwh),
+  curtailment_mwh: d3.sum(v, (d) => d.curtailment_mwh),
+  lost_mwh: d3.sum(v, (d) => d.lost_mwh),
+  lost_value_eur: d3.sum(v, (d) => d.lost_value_eur),
+  dispatch_down_pct: shareDown(v)
+}), (d) => d.day.slice(0, 7)).map(([, row]) => row);
+
+// Where it ranks among all farms, by energy lost, on the same footing: a farm-day is out
+// if any of the farm's units is flagged that day.
+const farmOf = new Map(farmList.map((d) => [d.unit, d.farm_id]));
+const outDays = new Set(farmDaily.filter(isFlagged).map((d) => `${farmOf.get(d.unit)}|${d.day.toISOString().slice(0, 10)}`));
+const kept = farmDaily.filter((d) => !outDays.has(`${farmOf.get(d.unit)}|${d.day.toISOString().slice(0, 10)}`));
+const unitLost = d3.rollup(kept, (v) => d3.sum(v, (d) => d.lost_mwh), (d) => d.unit);
+const byFarm = d3.rollups(farmList, (v) => d3.sum(v, (d) => unitLost.get(d.unit) ?? 0), (d) => d.farm_id);
 const rank = byFarm.sort((a, b) => d3.descending(a[1], b[1])).findIndex(([id]) => id === farm.id) + 1;
 
 const region = farm.regions.map((r) => REGION_NAMES[r]).join(" and ");
@@ -50,6 +73,10 @@ const ordinal = (n) => {
     ? html`From ${period}, <strong>${percent(pct)}</strong> of the energy the ${farm.technology === "solar" ? "sun" : "wind"} allowed here was turned down: ${energy(lost)}, worth about ${euros(value)} at market prices. That's the ${rank === 1 ? "most" : `${ordinal(rank)} most`} of ${byFarm.length} farms.`
     : html`No output recorded here yet (${period}), so there is nothing to measure. New or recently registered units often start this way.`}</p>
 </div>
+
+${leftOut.size
+  ? html`<p class="muted" style="margin: 0 0 1rem;">We leave out ${leftOut.size === 1 ? "1 day" : `${leftOut.size} days`} when this farm's meter read zero all day and SEMO's corrected file isn't available. They are not in the figures, ranking or charts on this page, except the time-of-day chart below.</p>`
+  : ""}
 
 <div class="stats">
   <div class="stat">
@@ -140,7 +167,7 @@ const recentMax = d3.max(halfHours, (d) => d.available) || 1;
 </div>
 
 ```js
-const days = farm.daily.flatMap((d) => [
+const days = daily.flatMap((d) => [
   {day: new Date(d.day), reason: "Constraint", mwh: d.constraint_mwh},
   {day: new Date(d.day), reason: "Curtailment", mwh: d.curtailment_mwh}
 ]);
@@ -222,7 +249,7 @@ const reasonColour = {domain: ["Constraint", "Curtailment"], range: [COLOURS.con
 
 ```js
 Inputs.table(
-  farm.monthly.map((d) => ({...d, month: new Date(d.month)})),
+  monthly,
   {
     columns: ["month", "dispatch_down_pct", "lost_mwh", "constraint_mwh", "curtailment_mwh", "lost_value_eur", "produced_mwh"],
     header: {
@@ -259,7 +286,7 @@ Inputs.table(
     ${html`<ul class="unit-list">
       <li>Sold by ${farm.companies.length ? farm.companies.join(", ") : "unknown"}</li>
       ${farm.capacity_mw ? html`<li>About ${d3.format(",.0f")(farm.capacity_mw)} MW, according to OpenStreetMap</li>` : ""}
-      ${farm.units.map((u) => html`<li>${u.semo_name || "No name in SEMO's lists"} <code>${u.unit}</code><br><span class="muted">${u.company} · ${energy(u.lost_mwh)} lost</span></li>`)}
+      ${farm.units.map((u) => html`<li>${u.semo_name || "No name in SEMO's lists"} <code>${u.unit}</code><br><span class="muted">${u.company} · ${energy(unitLost.get(u.unit) ?? 0)} lost</span></li>`)}
     </ul>`}
     <p class="muted" style="margin-top: 0.75rem;">${farm.units.length > 1 ? "These market units are matched to the same farm (for example, its phases), so the figures above add them together." : "SEMO's market unit for this farm."} Names are SEMO's own.</p>
   </div>
