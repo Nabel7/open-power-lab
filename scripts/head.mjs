@@ -10,7 +10,7 @@
 //
 // Run with: node scripts/head.mjs   (the site build does this after building)
 
-import {readFileSync, writeFileSync} from "node:fs";
+import {existsSync, readFileSync, writeFileSync} from "node:fs";
 import {join} from "node:path";
 import {SITE_URL, pageUrl, pages} from "./sitemap.mjs";
 
@@ -40,6 +40,19 @@ const icons = (base) =>
   `<link rel="icon" type="image/svg+xml" href="${base}favicon.svg">` +
   `<link rel="apple-touch-icon" href="${base}apple-touch-icon.png">`;
 
+// The icon Framework draws into each page, which the files replace.
+const drawn = /<link rel="icon" type="image\/svg\+xml" href="data:[^"]*">/;
+
+// The not-found page, which pages() leaves out (it isn't in the sitemap): the same language,
+// zoom and icon fixes, but no canonical or share card, as it isn't a page anyone should share.
+// Framework already gives it <base href="/">, so its links resolve from the root at any address.
+export function finishNotFound(html, base = SITE_URL) {
+  return html
+    .replace(drawn, icons(base))
+    .replace(/<html>/, '<html lang="en-IE">')
+    .replace(/, maximum-scale=1/, "");
+}
+
 // The finished head for one page's HTML.
 export function finish(html, file, farms = new Map(), base = SITE_URL) {
   const farm = file.match(/^generation\/dispatch-down\/farms\/([^/]+)\.html$/)?.[1];
@@ -55,7 +68,6 @@ export function finish(html, file, farms = new Map(), base = SITE_URL) {
     `<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">` +
     `<meta name="twitter:card" content="summary_large_image">` +
     `<link rel="canonical" href="${url}">`;
-  const drawn = /<link rel="icon" type="image\/svg\+xml" href="data:[^"]*">/;
   if (!drawn.test(html)) throw new Error(`${file}: no icon link to replace (see FAVICON in observablehq.config.js)`);
   return html
     .replace(drawn, icons(base))
@@ -73,5 +85,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     const path = join(dist, file);
     writeFileSync(path, finish(readFileSync(path, "utf8"), file, farms));
   }
+  const notFound = join(dist, "404.html");
+  if (existsSync(notFound)) writeFileSync(notFound, finishNotFound(readFileSync(notFound, "utf8")));
   console.log(`Finished the head of ${files.length} pages`);
 }
