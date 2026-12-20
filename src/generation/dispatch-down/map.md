@@ -22,11 +22,12 @@ title: Map
 
 ```js
 import "../../components/shell.js";
+import {unflagged, isFlagged, farmDays} from "../../components/flags.js";
 import {REGION_NAMES, monthName, shortMonth, percent, gwh, euros, plotStyle, escapeHtml} from "../../components/format.js";
 
 const monthly = FileAttachment("data/monthly.csv").csv({typed: true});
 const farms = FileAttachment("data/farms.csv").csv({typed: true});
-const farmMonthly = FileAttachment("data/farm_monthly.csv").csv({typed: true});
+const farmDaily = FileAttachment("data/farm_daily.csv").csv({typed: true});
 const places = FileAttachment("data/farm_locations.csv").csv({typed: true});
 const meta = FileAttachment("data/meta.json").json();
 ```
@@ -52,7 +53,10 @@ const where = new Map(places.filter((d) => d.located_by).map((d) => [d.unit, d])
 
 // This month's numbers for every unit with a known position. Units on the same farm
 // page (phases like Oweninney 1 and 2) are added together into one dot.
-const rows = farmMonthly.filter((d) => sameMonth(d.month) && info.get(d.unit)?.technology !== "solar");
+// Farm-days with a zero meter reading all day and no corrected file are left out.
+const monthRows = farmDaily.filter((d) => sameMonth(d.day) && info.get(d.unit)?.technology !== "solar");
+const rows = unflagged(monthRows);
+const leftOut = monthRows.length - rows.length;
 const placed = rows.filter((d) => where.has(d.unit)).map((d) => ({...d, ...where.get(d.unit)}));
 const onMap = d3
   .groups(placed, (d) => info.get(d.unit)?.farm_id ?? d.unit)
@@ -164,7 +168,7 @@ Plot.legend({
 ```
 
 <p class="muted">
-${onMap.length} wind farms, ${monthName(month)}. Grey dots lost nothing.
+${onMap.length} wind farms, ${monthName(month)}. Grey dots lost nothing.${leftOut ? ` We leave out ${farmDays(leftOut)} when a farm's meter read zero all day and SEMO's corrected file isn't available.` : ""}
 </p>
 
 <p class="muted">Farm positions © OpenStreetMap contributors. <a href="./methods">Methodology</a></p>
