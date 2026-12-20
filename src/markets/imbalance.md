@@ -5,7 +5,7 @@ title: Imbalance prices
 ```js
 import "../components/shell.js";
 import {COLOURS, eurMwh, longDay, irishClock, plotStyle, key, relativeDay} from "../components/format.js";
-import {tradingDay, dayBefore, halfHours, fiveMinutes} from "../components/imbalance.js";
+import {tradingDay, dayBefore, halfHours, fiveMinutes, dayAheadHourly} from "../components/imbalance.js";
 
 const pricesHH = FileAttachment("../data/markets/prices_hh.csv").csv({typed: true});
 const pricesAhead = FileAttachment("../data/markets/prices_ahead.csv").csv({typed: true});
@@ -33,15 +33,19 @@ const day = dayChoice === "Today" ? today : dayBefore(today);
 // Each fetch can fail on its own (SEMO's service is sometimes slow); the page says so in place.
 const halves = await halfHours(day).catch(() => null);
 const fives = await fiveMinutes(today).catch(() => null);
+const daLive = await dayAheadHourly(day).catch(() => []);
 const updated = new Date();
 ```
 
 ```js
 // The day-ahead price for each of the day's half-hours: SEMO's half-hourly results once the
-// day is over, else ENTSO-E's hourly results (published the afternoon before).
+// site has them (after the day is over), else SEMO's hourly prices read live (EA-025, out the
+// afternoon before), else ENTSO-E's hourly prices.
 const daSemo = new Map(pricesHH.filter((d) => tradingDay(d.timestamp_utc) === day).map((d) => [+d.timestamp_utc, d.price]));
+const daSemoHourly = new Map(daLive.map((d) => [+d.start, d.price]));
 const daHourly = new Map(pricesAhead.filter((d) => tradingDay(d.timestamp_utc) === day).map((d) => [+d.timestamp_utc, d.price]));
-const dayAhead = (start) => daSemo.get(+start) ?? daHourly.get(+d3.utcHour.floor(start)) ?? null;
+const hourOf = (start) => +d3.utcHour.floor(start);
+const dayAhead = (start) => daSemo.get(+start) ?? daSemoHourly.get(hourOf(start)) ?? daHourly.get(hourOf(start)) ?? null;
 
 const rows = (halves ?? []).map((d) => ({...d, dayAhead: dayAhead(d.start)}));
 const paired = rows.filter((d) => d.dayAhead != null);
@@ -57,9 +61,11 @@ const lowest = d3.least(rows, (d) => d.price);
 const dayStart = new Date(Date.parse(`${day}T00:00Z`) - 864e5);
 const domainStart = rows[0]?.start ?? dayStart;
 const domainEnd = d3.utcHour.offset(domainStart, 24);
-const daySource = daSemo.size ? "SEMO, half-hourly" : daHourly.size ? "ENTSO-E, hourly" : "not in yet";
+const daySource = daSemo.size ? "SEMO, half-hourly" : daSemoHourly.size ? "SEMO, hourly" : daHourly.size ? "ENTSO-E, hourly" : "not in yet";
 const named = (d) => `${relativeDay(d) || ""}${relativeDay(d) ? ", " : ""}${longDay(new Date(`${d}T00:00Z`))}`;
 const state = (v) => (v == null ? "" : v > 0 ? `system short by ${d3.format(",.1f")(v)} MWh` : v < 0 ? `system long by ${d3.format(",.1f")(-v)} MWh` : "system balanced");
+// The same, as a line of its own; SEMO sometimes leaves a half-hour's volume blank.
+const stateLine = (v) => (v == null ? "Volume not published" : state(v)[0].toUpperCase() + state(v).slice(1));
 ```
 
 <div class="page-head">
@@ -79,7 +85,7 @@ const state = (v) => (v == null ? "" : v > 0 ? `system short by ${d3.format(",.1
   <div class="stat">
     <span class="label">Latest five minutes</span>
     <span class="value">${latest ? eurMwh(latest.price) : "–"}<small>/MWh</small></span>
-    <span class="sub">${latest ? `${irishClock(latest.start)}–${irishClock(latest.end)} · ${state(latest.volume)}` : "Not published yet"}</span>
+    <span class="sub">${latest ? `${irishClock(latest.start)}–${irishClock(latest.end)} · ${state(latest.volume) || "volume not published"}` : "Not published yet"}</span>
   </div>
   <div class="stat">
     <span class="label">Average imbalance price</span>
@@ -114,7 +120,7 @@ const state = (v) => (v == null ? "" : v > 0 ? `system short by ${d3.format(",.1
         Plot.lineY(closed(rows, "price"), {x: "start", y: "price", stroke: COLOURS.price, strokeWidth: 2, curve: "step-after"}),
         Plot.tip(rows, Plot.pointerX({x: (d) => new Date((+d.start + +d.end) / 2), y: "price", title: (d) => `${irishClock(d.start)}–${irishClock(d.end)}
 Imbalance ${eurMwh(d.price)}/MWh${d.dayAhead != null ? `\nDay-ahead ${eurMwh(d.dayAhead)}/MWh` : ""}
-${state(d.volume)[0].toUpperCase() + state(d.volume).slice(1)}`}))
+${stateLine(d.volume)}`}))
       ]
     })
   ) : html`<p class="muted">${halves == null ? "SEMO's reports can't be reached just now." : "No half-hours published yet for this trading day. The first appears soon after 23:30."}</p>`}
@@ -134,7 +140,7 @@ ${state(d.volume)[0].toUpperCase() + state(d.volume).slice(1)}`}))
         marks: [
           Plot.rectY(rows, {x1: "start", x2: "end", y: "volume", fill: (d) => (d.volume > 0 ? "var(--up)" : "var(--down)"), inset: 0.5}),
           Plot.ruleY([0], {stroke: "var(--line-strong)"}),
-          Plot.tip(rows, Plot.pointerX({x: (d) => new Date((+d.start + +d.end) / 2), y: "volume", title: (d) => `${irishClock(d.start)}–${irishClock(d.end)}\n${state(d.volume)[0].toUpperCase() + state(d.volume).slice(1)}\nImbalance ${eurMwh(d.price)}/MWh`}))
+          Plot.tip(rows, Plot.pointerX({x: (d) => new Date((+d.start + +d.end) / 2), y: "volume", title: (d) => `${irishClock(d.start)}–${irishClock(d.end)}\n${stateLine(d.volume)}\nImbalance ${eurMwh(d.price)}/MWh`}))
         ]
       })
     ) : html`<p class="muted">Waiting for the first half-hour.</p>`}
@@ -153,7 +159,7 @@ ${state(d.volume)[0].toUpperCase() + state(d.volume).slice(1)}`}))
           Plot.ruleY([0], {stroke: "var(--line-strong)"}),
           Plot.lineY(closed(fives, "price"), {x: "start", y: "price", stroke: COLOURS.price, strokeWidth: 2, curve: "step-after"}),
           Plot.dot(fives, {x: (d) => new Date((+d.start + +d.end) / 2), y: "price", r: 2.5, fill: COLOURS.price}),
-          Plot.tip(fives, Plot.pointerX({x: (d) => new Date((+d.start + +d.end) / 2), y: "price", title: (d) => `${irishClock(d.start)}–${irishClock(d.end)}\n${eurMwh(d.price)}/MWh\n${state(d.volume)[0].toUpperCase() + state(d.volume).slice(1)}`}))
+          Plot.tip(fives, Plot.pointerX({x: (d) => new Date((+d.start + +d.end) / 2), y: "price", title: (d) => `${irishClock(d.start)}–${irishClock(d.end)}\n${eurMwh(d.price)}/MWh\n${stateLine(d.volume)}`}))
         ]
       })
     ) : html`<p class="muted">${fives == null ? "SEMO's reports can't be reached just now." : "No five-minute prices yet today."}</p>`}
@@ -179,5 +185,5 @@ function closed(rows, field) {
       <p><strong>Why it matters in Ireland.</strong> With so much wind, forecast errors are large, and much of what isn't traded intraday ends up here. A gap between imbalance and day-ahead prices is a direct measure of what a forecast error cost.</p>
     </div>
   </div>
-  <p class="muted" style="margin-top: 0.6rem;">Source: SEMO's imbalance price reports BM-025 (five-minute) and BM-026 (half-hourly), read live from reports.sem-o.com. Net imbalance volume is positive when the system was short. Day-ahead prices from SEMO, or from ENTSO-E until SEMO's results for the day are out.</p>
+  <p class="muted" style="margin-top: 0.6rem;">Source: SEMO's imbalance price reports BM-025 (five-minute) and BM-026 (half-hourly), read live from reports.sem-o.com. Net imbalance volume is positive when the system was short. Day-ahead prices from SEMO: its half-hourly results once the day is over, before that its hourly reference prices (EA-025), published the afternoon before.</p>
 </div>

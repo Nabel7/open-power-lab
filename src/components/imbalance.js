@@ -6,7 +6,10 @@
 //   BM-025, every 5 minutes (the imbalance pricing period), about 5 minutes after it ends;
 //   BM-026, every half-hour (the imbalance settlement period): the average of its six
 //           5-minute prices, which is what imbalances are actually settled at.
-// Both carry the net imbalance volume: positive when the system was short (EirGrid had to
+// The day-ahead price comes from a third small file, EA-025 (DAM 60Min Harmonised Reference
+// Price): the auction's prices averaged to the hour, out about midday the day before. SEMO's
+// full half-hourly results only reach this service after the day is over.
+// The imbalance reports carry the net imbalance volume: positive when the system was short (EirGrid had to
 // add energy), negative when it was long. SEMO keeps these files online for about two weeks.
 
 const LIST = "https://reports.sem-o.com/api/v1/documents/static-reports";
@@ -104,4 +107,32 @@ function dedupe(rows) {
   const byStart = new Map();
   for (const row of rows) if (row) byStart.set(+row.start, row);
   return [...byStart.values()].sort((a, b) => a.start - b.start);
+}
+
+// EA-025's hourly day-ahead prices as [{start, price}], from Ireland's series (Northern
+// Ireland's is the same price: one coupled market). Hours run on from the period's start.
+const IRELAND = "10YIE-1001A00010";
+export function parseDayAhead(text) {
+  const series = text.split("<BiddingAreaTimeSeries>").slice(1);
+  const block = series.find((part) => part.includes(IRELAND)) ?? series[0];
+  const first = block?.match(/<TimeInterval v="([^"/]+)\//);
+  if (!first) return [];
+  const start = Date.parse(first[1]);
+  return [...block.matchAll(/MarketPriceRoundedAmount v="([^"]*)"/g)]
+    .map((match, i) => ({start: new Date(start + i * 3600e3), price: match[1] === "" ? null : +match[1]}))
+    .filter((row) => row.price != null && Number.isFinite(row.price));
+}
+
+// A trading day's hourly day-ahead prices from SEMO, or [] if not published yet.
+const dayAheadKept = new Map();
+export async function dayAheadHourly(day, get = fetch) {
+  const names = await list("EA-025", day, get);
+  const name = names.at(-1); // the newest, if the file was ever reissued
+  if (!name) return [];
+  if (!dayAheadKept.has(name)) {
+    const answer = await get(FILES + name);
+    if (!answer.ok) return [];
+    dayAheadKept.set(name, parseDayAhead(await answer.text()));
+  }
+  return dayAheadKept.get(name);
 }
