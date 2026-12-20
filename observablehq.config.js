@@ -29,6 +29,7 @@ const MENUS = [
     section: "/markets",
     items: [
       {title: "Day-ahead prices", path: "/markets/day-ahead", note: "SEM day-ahead prices and volumes"},
+      {title: "Imbalance prices", path: "/markets/imbalance", note: "Live from SEMO: the price for being short or long"},
       {title: "Wind & demand", path: "/generation/wind", note: "Output, share of demand, EirGrid's forecast"},
       {title: "Batteries", path: "/generation/batteries", note: "When the island's batteries charge and discharge"},
       {title: "Market news", path: "/news/", note: "New projects, grid developments, rules and policy"}
