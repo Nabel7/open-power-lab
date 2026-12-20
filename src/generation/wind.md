@@ -4,7 +4,7 @@ title: Wind & demand
 
 ```js
 import "../components/shell.js";
-import {COLOURS, mw, gwh, longDay, monthName, irishTime, plotStyle, key} from "../components/format.js";
+import {COLOURS, mw, gwh, longDay, monthName, irishTime, plotStyle, key, windBehind} from "../components/format.js";
 
 const systemHH = FileAttachment("../data/markets/system_hh.csv").csv({typed: true});
 const systemDaily = FileAttachment("../data/markets/system_daily.csv").csv({typed: true});
@@ -55,6 +55,8 @@ const months = d3
   <p class="lede">Wind output across the island, its share of demand, and EirGrid's wind forecast against what actually happened.</p>
   <div class="meta">
     <span>Latest reading: ${irishTime(new Date(latest.system_last_utc))}</span>
+    ${windBehind(latest.system_day) ? html`<span>${windBehind(latest.system_day)}</span>` : ""}
+    <span>Wind readings EirGrid leaves out are filled from ENTSO-E's actual wind, so a few recent days may not be EirGrid's own.</span>
   </div>
 </div>
 

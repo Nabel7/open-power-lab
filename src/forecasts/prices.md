@@ -226,6 +226,26 @@ const scoreCard = html`<div class="card" style="margin-top: 0.75rem;">
     }) : html`<p class="muted" style="margin: 0;">${firstInTime ? `The first day forecast in time, ${longDay(firstInTime.day)}, is scored once SEMO publishes its prices, the morning after.` : "Nothing to score yet: no forecast so far was made in time with every method."}</p>`}
   </div>`;
 
+// How often the actual price fell inside each method's 80% range, against the 80% aim.
+const RANGE_AIM = 0.8;
+const RANGE_LABELS = {...LABELS, lightgbm_wind: "Our second forecast", timesfm25_wind: "Our third forecast"};
+const rangeRows = liveScores.filter((d) => d.inside_range != null);
+const rangeHeld = rangeRows.find((d) => d.method === "chronos2_wind") ?? rangeRows[0];
+const rangeTenths = rangeHeld ? Math.round(rangeHeld.inside_range * 10) : null;
+const rangeVerdict = !rangeHeld ? "" : rangeHeld.inside_range < RANGE_AIM - 0.1 ? "they are too narrow, and we are working on it" : rangeHeld.inside_range > RANGE_AIM + 0.1 ? "they are wider than they need to be, and we are working on it" : "that is close to the 80% we aim for";
+const tooFew = counted < liveMeta.too_few_days;
+const rangeCard = rangeRows.length ? html`<div class="card" style="margin-top: 0.75rem;">
+    <div class="card-head"><span class="label">How often the 80% range held</span><span class="label">Aim: ${percent(RANGE_AIM * 100)}</span></div>
+    ${Inputs.table(rangeRows, {
+      columns: ["method", "inside_range", "days"],
+      header: {method: "", inside_range: "Actual price inside the range", days: "Days scored"},
+      format: {method: (m) => RANGE_LABELS[m] ?? label(m), inside_range: (v) => percent(v * 100), days: (v) => (v < liveMeta.too_few_days ? `${v} (too few days to judge)` : `${v}`)},
+      layout: "auto",
+      select: false
+    })}
+    <p class="muted" style="margin-top: 0.4rem;">Our 80% ranges have held about ${rangeTenths} times in 10 so far: ${rangeVerdict}.${tooFew ? ` With only ${counted} scored day${counted === 1 ? "" : "s"}, there are too few days to judge.` : ""}</p>
+  </div>` : "";
+
 const recordCard = record.length ? html`<div class="card" style="margin-top: 0.75rem;">
     <div class="card-head"><span class="label">Every forecast</span><span class="label">Average miss, €/MWh</span></div>
     ${Inputs.table(record, {
@@ -250,6 +270,8 @@ const recordCard = record.length ? html`<div class="card" style="margin-top: 0.7
 ${newestCard}
 
 ${scoreCard}
+
+${rangeCard}
 
 ${recordCard}
 </div>
