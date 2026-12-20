@@ -45,6 +45,14 @@ export const irishTime = (date) =>
 // Read a "YYYY-MM-DD" day as a date (midnight UTC), for charts by day.
 export const asDay = (text) => new Date(`${text}T00:00Z`);
 
+// "EirGrid wind data to 11 Dec (behind)" when the newest wind day (a "YYYY-MM-DD" text) is more
+// than a day older than today in Ireland; nothing when the data is current.
+export const windBehind = (newestDay, now = new Date()) => {
+  const today = new Date(`${now.toLocaleDateString("en-CA", {timeZone: "Europe/Dublin"})}T00:00Z`);
+  const age = (today - asDay(newestDay)) / 864e5;
+  return age > 1 ? `EirGrid wind data to ${shortDay(asDay(newestDay))} (behind)` : "";
+};
+
 // The constraint / curtailment key, used next to most charts.
 export const reasonKey = () =>
   html`<span class="label"><span>${key(COLOURS.constraint)}Constraint</span> <span>${key(COLOURS.curtailment)}Curtailment</span></span>`;
