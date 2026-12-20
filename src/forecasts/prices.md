@@ -235,7 +235,7 @@ const rangeTenths = rangeHeld ? Math.round(rangeHeld.inside_range * 10) : null;
 const rangeVerdict = !rangeHeld ? "" : rangeHeld.inside_range < RANGE_AIM - 0.1 ? "they are too narrow, and we are working on it" : rangeHeld.inside_range > RANGE_AIM + 0.1 ? "they are wider than they need to be, and we are working on it" : "that is close to the 80% we aim for";
 const tooFew = counted < liveMeta.too_few_days;
 const rangeCard = rangeRows.length ? html`<div class="card" style="margin-top: 0.75rem;">
-    <div class="card-head"><span class="label">How often the 80% range held</span><span class="label">Aim: ${percent(RANGE_AIM * 100)}</span></div>
+    <div class="card-head"><span class="label">How often the 80% range held</span><span class="label">Aim: ${Math.round(RANGE_AIM * 100)}%</span></div>
     ${Inputs.table(rangeRows, {
       columns: ["method", "inside_range", "days"],
       header: {method: "", inside_range: "Actual price inside the range", days: "Days scored"},
