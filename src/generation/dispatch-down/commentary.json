@@ -1,9 +1,9 @@
 {
-  "week_start": "2026-12-04",
-  "week_end": "2026-12-10",
+  "week_start": "2026-12-11",
+  "week_end": "2026-12-17",
   "paragraphs": [
-    "Wind dispatch down fell to 3.0% in the week to 10 December, from 8.5% the week before: 10.1 GWh held back, worth €1.7m at day-ahead prices. Constraint accounted for 9.6 GWh of that, curtailment only 0.5 GWh.",
-    "Most of the loss came on one day. Thursday 10 December lost 8.9 GWh, 10.2% of available wind, as 78.1 GWh was produced, almost all of it constraint. On every earlier day dispatch down was under 1.5%, and it was zero on 6 and 7 December.",
-    "Northern Ireland was again held down more than Ireland, at 3.8% against 2.8%."
+    "Wind dispatch down rose to 5.9% in the week to 17 December, from 3.0% the week before: 23.4 GWh held back, worth €3.9m at day-ahead prices. Constraint was 20.7 GWh of that; curtailment rose to 2.7 GWh from 0.6 GWh.",
+    "The losses came on the windy days. Thursday 17 December was the worst: 10.0 GWh lost, 10.2% of available wind, on 88.1 GWh produced, mostly constraint. Monday 14 December reached 8.7%. Dispatch down was zero on 11 December.",
+    "Northern Ireland was held down more than Ireland again, 8.8% against 5.0%, and reached 15.8% on 17 December. Ireland accounted for 2.5 GWh of the island's curtailment."
   ]
 }
