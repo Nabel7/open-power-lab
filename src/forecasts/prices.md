@@ -129,7 +129,9 @@ function scoreTable() {
 ```
 
 ```js
-const dayInput = Inputs.select(days, {
+// The picker offers the latest 30 days and the worst one.
+const shownDays = new Set(halfhours.map((d) => +dayOf(d.timestamp_utc)));
+const dayInput = Inputs.select(days.filter((d) => shownDays.has(+d.day)), {
   format: (d) => `${d3.utcFormat("%a %-d %b %Y")(d.day)}  ·  missed by ${eurMwh(d.ours)}`,
   value: days[0]
 });

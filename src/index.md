@@ -13,7 +13,6 @@ const pricesDaily = FileAttachment("data/markets/prices_daily.csv").csv({typed: 
 const systemDaily = FileAttachment("data/markets/system_daily.csv").csv({typed: true});
 const latest = FileAttachment("data/markets/latest.json").json();
 const historyRaw = FileAttachment("generation/dispatch-down/data/history_monthly.csv").csv({typed: true});
-const fleet = FileAttachment("data/batteries/fleet_hh.csv").csv({typed: true});
 const batteryMeta = FileAttachment("data/batteries/meta.json").json();
 const news = FileAttachment("news/items.json").json();
 const farmList = FileAttachment("generation/dispatch-down/data/farms.csv").csv({typed: true});
@@ -47,11 +46,7 @@ const rolling = history.slice(11).map((d, i) => {
 const last12 = rolling.at(-1);
 
 // Batteries: the fleet's average charging (-) and discharging (+) by Irish hour.
-const irishHour = (t) => +t.toLocaleString("en-IE", {timeZone: "Europe/Dublin", hour: "2-digit", hourCycle: "h23"});
-const byHour = d3
-  .rollups(fleet, (v) => d3.mean(v, (d) => d.discharging_mw - d.charging_mw), (d) => irishHour(d.timestamp_utc))
-  .map(([hour, net]) => ({hour, net}))
-  .sort((a, b) => a.hour - b.hour);
+const byHour = batteryMeta.by_hour.map((d) => ({hour: d.hour, net: d.discharging_mw - d.charging_mw}));
 
 // The last 30 days, for the small lines in the figures.
 const daily30 = pricesDaily.slice(-30);

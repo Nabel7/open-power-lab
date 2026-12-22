@@ -22,12 +22,12 @@ title: Map
 
 ```js
 import "../../components/shell.js";
-import {unflagged, isFlagged, farmDays} from "../../components/flags.js";
+import {farmDays} from "../../components/flags.js";
 import {REGION_NAMES, monthName, shortMonth, percent, gwh, euros, plotStyle, escapeHtml} from "../../components/format.js";
 
 const monthly = FileAttachment("data/monthly.csv").csv({typed: true});
 const farms = FileAttachment("data/farms.csv").csv({typed: true});
-const farmDaily = FileAttachment("data/farm_daily.csv").csv({typed: true});
+const farmMonthly = FileAttachment("data/farm_monthly.csv").csv({typed: true});
 const places = FileAttachment("data/farm_locations.csv").csv({typed: true});
 const meta = FileAttachment("data/meta.json").json();
 ```
@@ -54,9 +54,9 @@ const where = new Map(places.filter((d) => d.located_by).map((d) => [d.unit, d])
 // This month's numbers for every unit with a known position. Units on the same farm
 // page (phases like Oweninney 1 and 2) are added together into one dot.
 // Farm-days that did not pass our data checks are left out.
-const monthRows = farmDaily.filter((d) => sameMonth(d.day) && info.get(d.unit)?.technology !== "solar");
-const rows = unflagged(monthRows);
-const leftOut = monthRows.length - rows.length;
+const monthRows = farmMonthly.filter((d) => sameMonth(d.month) && info.get(d.unit)?.technology !== "solar");
+const rows = monthRows.filter((d) => d.days > 0);
+const leftOut = d3.sum(monthRows, (d) => d.left_out);
 const placed = rows.filter((d) => where.has(d.unit)).map((d) => ({...d, ...where.get(d.unit)}));
 const onMap = d3
   .groups(placed, (d) => info.get(d.unit)?.farm_id ?? d.unit)

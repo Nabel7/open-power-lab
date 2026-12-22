@@ -12,49 +12,20 @@ title: Wind farm
 
 ```js
 import "../../../components/shell.js";
-import {isFlagged} from "../../../components/flags.js";
 import {COLOURS, REGION_NAMES, monthName, dayName, percent, energy, euros, shareDown, key, reasonKey, plotStyle} from "../../../components/format.js";
 
 const farm = FileAttachment(`../data/farms/${observable.params.farm}.json`).json();
-const farmList = FileAttachment("../data/farms.csv").csv({typed: true});
-const farmDaily = FileAttachment("../data/farm_daily.csv").csv({typed: true});
 ```
 
 ```js
 // The browser tab shows the farm's name.
 document.title = `${farm.name} | Dispatch down | Open Power Lab`;
 
-// Days that didn't pass our data checks: left out of every figure for this farm.
-const leftOut = new Set(farm.left_out_days ?? []);
-const daily = farm.daily.filter((d) => !leftOut.has(d.day));
-
-// Totals over everything we have for this farm.
-const lost = d3.sum(daily, (d) => d.lost_mwh);
-const produced = d3.sum(daily, (d) => d.produced_mwh);
-const constraint = d3.sum(daily, (d) => d.constraint_mwh);
-const value = d3.sum(daily, (d) => d.lost_value_eur);
-const pct = shareDown(daily);
+// Totals over the whole period. Days that didn't pass our data checks aren't in them.
+const {lost_mwh: lost, produced_mwh: produced, constraint_mwh: constraint, lost_value_eur: value} = farm.totals;
+const pct = shareDown([farm.totals]);
 const constraintShare = lost > 0 ? constraint / lost : 0;
-
-// By month, from the days we keep.
-const monthly = d3.rollups(daily, (v) => ({
-  month: new Date(v[0].day.slice(0, 7)),
-  produced_mwh: d3.sum(v, (d) => d.produced_mwh),
-  constraint_mwh: d3.sum(v, (d) => d.constraint_mwh),
-  curtailment_mwh: d3.sum(v, (d) => d.curtailment_mwh),
-  lost_mwh: d3.sum(v, (d) => d.lost_mwh),
-  lost_value_eur: d3.sum(v, (d) => d.lost_value_eur),
-  dispatch_down_pct: shareDown(v)
-}), (d) => d.day.slice(0, 7)).map(([, row]) => row);
-
-// Where it ranks among all farms, by energy lost, on the same footing: a farm-day is out
-// if any of the farm's units is flagged that day.
-const farmOf = new Map(farmList.map((d) => [d.unit, d.farm_id]));
-const outDays = new Set(farmDaily.filter(isFlagged).map((d) => `${farmOf.get(d.unit)}|${d.day.toISOString().slice(0, 10)}`));
-const kept = farmDaily.filter((d) => !outDays.has(`${farmOf.get(d.unit)}|${d.day.toISOString().slice(0, 10)}`));
-const unitLost = d3.rollup(kept, (v) => d3.sum(v, (d) => d.lost_mwh), (d) => d.unit);
-const byFarm = d3.rollups(farmList, (v) => d3.sum(v, (d) => unitLost.get(d.unit) ?? 0), (d) => d.farm_id);
-const rank = byFarm.sort((a, b) => d3.descending(a[1], b[1])).findIndex(([id]) => id === farm.id) + 1;
+const monthly = farm.monthly.map((d) => ({...d, month: new Date(d.month), dispatch_down_pct: shareDown([d])}));
 
 const region = farm.regions.map((r) => REGION_NAMES[r]).join(" and ");
 const period = `${dayName(new Date(farm.first_day))} to ${dayName(new Date(farm.last_day))} ${farm.last_day.slice(0, 4)}`;
@@ -69,12 +40,12 @@ const ordinal = (n) => {
   <p class="eyebrow">${farm.technology === "solar" ? "Solar farm" : "Wind farm"} · ${region}</p>
   <h1>${farm.name}</h1>
   <p class="lede">${Number.isFinite(pct)
-    ? html`From ${period}, <strong>${percent(pct)}</strong> of the energy the ${farm.technology === "solar" ? "sun" : "wind"} allowed here was turned down: ${energy(lost)}, worth about ${euros(value)} at market prices. That's the ${rank === 1 ? "most" : `${ordinal(rank)} most`} of ${byFarm.length} farms.`
+    ? html`From ${period}, <strong>${percent(pct)}</strong> of the energy the ${farm.technology === "solar" ? "sun" : "wind"} allowed here was turned down: ${energy(lost)}, worth about ${euros(value)} at market prices. That's the ${farm.rank === 1 ? "most" : `${ordinal(farm.rank)} most`} of ${farm.of} farms.`
     : html`No output recorded here yet (${period}), so there is nothing to measure. New or recently registered units often start this way.`}</p>
 </div>
 
-${leftOut.size
-  ? html`<p class="muted" style="margin: 0 0 1rem;">We leave out ${leftOut.size === 1 ? "1 day" : `${leftOut.size} days`} that didn't pass our data checks. They are not in the figures, ranking or charts on this page, except the time-of-day chart below.</p>`
+${farm.left_out
+  ? html`<p class="muted" style="margin: 0 0 1rem;">We leave out ${farm.left_out === 1 ? "1 day" : `${farm.left_out} days`} that didn't pass our data checks. They are not in the figures, ranking or charts on this page, except the time-of-day chart below.</p>`
   : ""}
 
 <div class="stats">
@@ -166,7 +137,7 @@ const recentMax = d3.max(halfHours, (d) => d.available) || 1;
 </div>
 
 ```js
-const days = daily.flatMap((d) => [
+const days = farm.daily.flatMap((d) => [
   {day: new Date(d.day), reason: "Constraint", mwh: d.constraint_mwh},
   {day: new Date(d.day), reason: "Curtailment", mwh: d.curtailment_mwh}
 ]);
@@ -187,14 +158,14 @@ const reasonColour = {domain: ["Constraint", "Curtailment"], range: [COLOURS.con
 <div class="section">
 <div class="section-head">
   <div>
-    <p class="label" style="margin-bottom: 0.8rem;">02 / The whole period</p>
+    <p class="label" style="margin-bottom: 0.8rem;">02 / By day and by hour</p>
     <h2 class="section-title">When it's held down</h2>
   </div>
   ${reasonKey()}
 </div>
 <div class="grid grid-cols-2">
   <div class="card">
-    <div class="card-head"><span class="label">Energy lost each day</span><span class="label">MWh · ${period}</span></div>
+    <div class="card-head"><span class="label">Energy lost each day</span><span class="label">MWh · last 30 days</span></div>
     ${resize((width) =>
       Plot.plot({ariaLabel: "Bar chart: energy lost each day at this farm",
         width,
@@ -215,7 +186,7 @@ const reasonColour = {domain: ["Constraint", "Curtailment"], range: [COLOURS.con
     )}
   </div>
   <div class="card">
-    <div class="card-head"><span class="label">When in the day</span><span class="label">MWh by hour · Irish time</span></div>
+    <div class="card-head"><span class="label">When in the day</span><span class="label">MWh by hour, whole period · Irish time</span></div>
     ${resize((width) =>
       Plot.plot({ariaLabel: "Bar chart: energy lost by hour of the day at this farm",
         width,
@@ -285,7 +256,7 @@ Inputs.table(
     ${html`<ul class="unit-list">
       <li>Sold by ${farm.companies.length ? farm.companies.join(", ") : "unknown"}</li>
       ${farm.capacity_mw ? html`<li>About ${d3.format(",.0f")(farm.capacity_mw)} MW, according to OpenStreetMap</li>` : ""}
-      ${farm.units.map((u) => html`<li>${u.semo_name || "No name in SEMO's lists"} <code>${u.unit}</code><br><span class="muted">${u.company} · ${energy(unitLost.get(u.unit) ?? 0)} lost</span></li>`)}
+      ${farm.units.map((u) => html`<li>${u.semo_name || "No name in SEMO's lists"} <code>${u.unit}</code><br><span class="muted">${u.company} · ${energy(u.lost_mwh)} lost</span></li>`)}
     </ul>`}
     <p class="muted" style="margin-top: 0.75rem;">${farm.units.length > 1 ? "This farm has more than one market unit (for example, its phases); the figures above cover them all." : "SEMO's market unit for this farm."} Names are SEMO's own.</p>
   </div>
