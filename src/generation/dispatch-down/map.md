@@ -53,7 +53,7 @@ const where = new Map(places.filter((d) => d.located_by).map((d) => [d.unit, d])
 
 // This month's numbers for every unit with a known position. Units on the same farm
 // page (phases like Oweninney 1 and 2) are added together into one dot.
-// Farm-days with a zero meter reading all day and no corrected file are left out.
+// Farm-days that did not pass our data checks are left out.
 const monthRows = farmDaily.filter((d) => sameMonth(d.day) && info.get(d.unit)?.technology !== "solar");
 const rows = unflagged(monthRows);
 const leftOut = monthRows.length - rows.length;

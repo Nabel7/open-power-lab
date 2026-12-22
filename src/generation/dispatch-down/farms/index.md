@@ -30,7 +30,7 @@ const period = Generators.input(periodInput);
 
 ```js
 // One row per farm: its units added together (e.g. phases), for the chosen period.
-// Days when a meter read zero all day, with no corrected file to fix it, are left out.
+// Days that did not pass our data checks are left out.
 const unitInfo = new Map(farmList.map((d) => [d.unit, d]));
 const inPeriod = (d) => !period || (d.day.getUTCFullYear() === period.getUTCFullYear() && d.day.getUTCMonth() === period.getUTCMonth());
 const periodDays = farmDaily.filter(inPeriod);
@@ -112,7 +112,7 @@ Inputs.table(found, {
 </div>
 
 <p class="muted">${farms.length} farms. Multi-phase farms are shown as one. Units with no farm name in SEMO's lists show as "Unnamed unit" with their SEMO code.</p>
-<p class="muted">* Under ${SMALL_MWH} MWh of wind available in the period (energy made plus energy lost): too little output for a meaningful %. "Held down" is the share of half-hours with an instruction to limit output, however small the cut; the next column shows how much energy that cost on average per held-down half-hour.</p>
+<p class="muted">* Under ${SMALL_MWH} MWh of wind available in the period (energy made plus energy lost): too little output for a meaningful %. "Held down" is the share of half-hours when the farm was told to hold back, however small the cut; the next column shows how much energy that cost on average per held-down half-hour.</p>
 ${leftOutDays
   ? html`<p class="muted">We leave out ${farmDays(leftOutDays)} (${leftOutFarms === 1 ? "1 farm" : `${leftOutFarms} farms`}) that didn't pass our data checks.</p>`
   : ""}

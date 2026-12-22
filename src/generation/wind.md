@@ -56,7 +56,7 @@ const months = d3
   <div class="meta">
     <span>Latest reading: ${irishTime(new Date(latest.system_last_utc))}</span>
     ${windBehind(latest.system_day) ? html`<span>${windBehind(latest.system_day)}</span>` : ""}
-    <span>Wind readings EirGrid leaves out are filled from ENTSO-E's actual wind, so a few recent days may not be EirGrid's own.</span>
+    <span>Some recent wind readings are from ENTSO-E.</span>
   </div>
 </div>
 

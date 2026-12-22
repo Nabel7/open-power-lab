@@ -41,7 +41,7 @@ const theDay = halfhours.filter((d) => +d.day === +chosen.day);
 <div class="page-head">
   <p class="crumbs">Forecasts / EirGrid's wind forecast</p>
   <h1>How good is EirGrid's wind forecast?</h1>
-  <p class="lede">EirGrid forecasts every wind farm's output about four times a day, up to four days ahead, and the market trades on it. We score it against what the farms could have produced. The forecast the market had before the day-ahead auction missed by <strong>${mw(meta.day_ahead.mae_mw)}</strong> on average: about ${share(meta.day_ahead.mae_mw)} of the wind available.</p>
+  <p class="lede">EirGrid forecasts the island's wind output up to four days ahead, and the market trades on it. We score it against what the farms could have produced. The forecast the market had before the day-ahead auction missed by <strong>${mw(meta.day_ahead.mae_mw)}</strong> on average: about ${share(meta.day_ahead.mae_mw)} of the wind available.</p>
   <div class="meta">
     <span>${meta.days} trading days, ${longDay(asDay(meta.first_day))} to ${longDay(asDay(meta.last_day))}</span>
     <span>The market's ${meta.farms} wind farms</span>

@@ -56,7 +56,7 @@ Each month is checked against EirGrid's official dispatch down figures, publishe
 | October, Ireland | 15.1% | 14.5% |
 | October, Northern Ireland | 21.7% | 21.0% |
 
-Our figures track the official ones to within about half a percentage point, and are available weeks earlier and down to each farm and half-hour.
+Across the island, our figures are within about half a percentage point of the official ones (within 0.7 in each region), and are available weeks earlier and down to each farm and half-hour.
 
 </div>
 

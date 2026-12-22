@@ -85,7 +85,7 @@ const changeText = Math.abs(change) < 0.5
 const weekSolar = new Set(farms.filter((d) => d.technology === "solar").map((d) => d.unit));
 const weekInfo = new Map(farms.map((d) => [d.unit, d]));
 const baseStart = d3.utcDay.offset(weekStart, -28);
-// Farm-days with a zero meter reading all day and no corrected file are left out.
+// Farm-days that did not pass our data checks are left out.
 const weekLeftOut = farmDaily.filter((d) => d.day >= baseStart && isFlagged(d) && !weekSolar.has(d.unit) && weekInfo.get(d.unit)?.farm_name);
 const farmWeek = d3
   .groups(unflagged(farmDaily).filter((d) => !weekSolar.has(d.unit) && weekInfo.get(d.unit)?.farm_name && d.day >= baseStart), (d) => weekInfo.get(d.unit).farm_id)

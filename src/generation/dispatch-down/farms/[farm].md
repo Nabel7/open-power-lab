@@ -24,9 +24,8 @@ const farmDaily = FileAttachment("../data/farm_daily.csv").csv({typed: true});
 // The browser tab shows the farm's name.
 document.title = `${farm.name} | Dispatch down | Open Power Lab`;
 
-// Days when the meter read zero all day and SEMO's corrected file isn't there to fix it:
-// we leave them out of every figure for this farm.
-const leftOut = new Set(farm.uncorrected_zero_days ?? []);
+// Days that didn't pass our data checks: left out of every figure for this farm.
+const leftOut = new Set(farm.left_out_days ?? []);
 const daily = farm.daily.filter((d) => !leftOut.has(d.day));
 
 // Totals over everything we have for this farm.
@@ -129,7 +128,7 @@ const recentMax = d3.max(halfHours, (d) => d.available) || 1;
   <span class="label" style="flex-wrap: wrap;"><span>${key("var(--ink)")}Made</span> <span>${key("var(--ink-faint)")}Could have made</span> <span>${key(COLOURS.constraint)}Constraint on</span> <span>${key(COLOURS.curtailment)}Curtailment on</span></span>
 </div>
 <div class="card">
-  <div class="card-head"><span class="label">Output vs availability</span><span class="label">MW · your local time</span></div>
+  <div class="card-head"><span class="label">Made vs could have made</span><span class="label">MW · your local time</span></div>
   ${resize((width) =>
     Plot.plot({ariaLabel: "Line chart: the farm's output against its available power, last two weeks",
       width,
@@ -162,7 +161,7 @@ const recentMax = d3.max(halfHours, (d) => d.available) || 1;
       ]
     })
   )}
-  <p class="muted" style="margin-top: 0.75rem;">"Could have made" is SEMO's availability figure. The gap inside a shaded band is energy lost to dispatch down.</p>
+  <p class="muted" style="margin-top: 0.75rem;">"Could have made" is our estimate of what the wind allowed. The gap inside a shaded band is energy lost to dispatch down.</p>
 </div>
 </div>
 

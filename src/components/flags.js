@@ -1,12 +1,10 @@
-// Farm-days we don't quote. SEMO's next-day meter file sometimes shows a farm at zero all
-// day while the farm says it was available, and the corrected file (five days later) is
-// not there to fix it. isem-data marks those farm-days `uncorrected_zero`; the farm and
-// daily pages leave them out of any single-farm or single-day figure.
+// Farm-days we don't quote (`left_out` in the data): the farm and daily pages leave them out
+// of any single-farm or single-day figure.
 
 import * as d3 from "npm:d3";
 
 // farm_daily.csv is read with typed: true, but pandas writes "True", which d3 keeps as text.
-export const isFlagged = (d) => d.uncorrected_zero === true || d.uncorrected_zero === "True" || d.uncorrected_zero === "true";
+export const isFlagged = (d) => d.left_out === true || d.left_out === "True" || d.left_out === "true";
 
 export const unflagged = (rows) => rows.filter((d) => !isFlagged(d));
 
