@@ -74,8 +74,11 @@ cd ~/Developer/isem-data && .venv/bin/python -m isem_data --datasets farm_names 
 The forecast page's data in `src/forecasts/data/prices/` is made by [isem-forecast](https://github.com/Nabel7/isem-forecast), not by `update-data`: it runs a 120-million-weight model, too heavy for the daily build. Refresh it by hand (about 15 minutes on an M1 Pro, mostly refitting LightGBM), with isem-forecast set up next to isem-data and its `foundation` and `gbm` extras installed:
 
 ```bash
-cd ~/Developer/isem-forecast && .venv/bin/python -m isem_forecast.site --out ~/Developer/dispatch-down-tracker/src/forecasts/data/prices
+cd ~/Developer/isem-forecast && .venv/bin/python -m isem_forecast.site --out /tmp/full-results
+cd ~/Developer/dispatch-down-tracker && ~/Developer/isem-data/.venv/bin/python scripts/export_prices.py /tmp/full-results
 ```
+
+The second step keeps only what the page shows. The built site is public, so its data files must hold nothing the pages don't show.
 
 The live record at the top of the page (`src/forecasts/data/live/`, not committed) is made on every build by `scripts/export_live.py`, from the forecasts saved in [isem-live-forecasts](https://github.com/Nabel7/isem-live-forecasts) (a copy at `~/Developer/isem-live-forecasts`, or `ISEM_LIVE_FORECASTS`). Each day is scored against SEMO's half-hourly prices once SEMO has published all of them.
 

@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import {test} from "node:test";
-import {farmNames, finish} from "./head.mjs";
+import {farmNames, finish, withoutComments} from "./head.mjs";
 
 const page = (title) =>
-  `<!DOCTYPE html>\n<html>\n<head>\n<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">\n<title>${title}</title>\n<meta property="og:title" content="Open Power Lab">\n</head><body></body></html>`;
+  `<!DOCTYPE html>\n<html>\n<head>\n<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">\n<title>${title}</title>\n<meta property="og:title" content="Open Power Lab">\n<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,x">\n</head><body></body></html>`;
 
 test("sets the language, allows zoom and adds the share card", () => {
   const html = finish(page("Day-ahead prices | Open Power Lab"), "markets/day-ahead.html", new Map(), "https://x.test/");
@@ -27,4 +27,12 @@ test("titles a farm page with the farm's name", () => {
 test("leaves the farms list's own title alone", () => {
   const html = finish(page("Farms | Open Power Lab"), "generation/dispatch-down/farms/index.html", new Map([["index", {name: "x"}]]));
   assert.match(html, /<title>Farms \| Open Power Lab<\/title>/);
+});
+
+test("takes the comments out of a page's scripts, and changes nothing else", () => {
+  const html = '<p>// kept</p><script type="module">\n// a note\ndefine({id: "a", outputs: ["total"], body: () => {\n  const total = "http://x.test"; /* why */\n  return {total};\n}});\n</script>';
+  const out = withoutComments(html);
+  assert.match(out, /<p>\/\/ kept<\/p>/);
+  assert.doesNotMatch(out, /a note|why/);
+  assert.match(out, /const total="http:\/\/x\.test";return\{total\}/);
 });

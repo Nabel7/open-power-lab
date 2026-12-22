@@ -4,7 +4,6 @@
   "last_day": "2026-11-18",
   "days": 71,
   "farms": 210,
-  "cutoff_hour_utc": 9,
   "day_ahead": {
     "mae_mw": 268.2,
     "bias_mw": -9.9,
@@ -24,15 +23,5 @@
     "2": 313.3,
     "3": 452.8,
     "4": 594.0
-  },
-  "fallback_versions": [
-    {
-      "day": "2026-09-10",
-      "published_utc": "2026-09-08T16:23Z"
-    },
-    {
-      "day": "2026-10-03",
-      "published_utc": "2026-10-01T18:13Z"
-    }
-  ]
+  }
 }

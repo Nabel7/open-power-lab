@@ -18,3 +18,4 @@ python=${ISEM_PYTHON:-$isem_data/.venv/bin/python}   # a Python with isem-data i
 "$python" scripts/export_batteries.py
 "$python" scripts/export_wind_forecast.py
 "$python" scripts/export_live.py  # the live record: ISEM_LIVE_FORECASTS, default ~/Developer/isem-live-forecasts
+"$python" scripts/public_data.py  # last: keeps only the fields the pages show

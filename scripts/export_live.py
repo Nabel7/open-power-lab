@@ -16,12 +16,15 @@ SEMO's half-hourly prices once SEMO has published them all, as in the back-tests
 |                | price once SEMO has it                                              |
 | days.csv       | forecast day and method: its average miss and range, once scored    |
 | scores.csv     | method: the score over every day that counts                        |
-| meta.json      | every forecast's details (when made, which inputs), and the totals  |
+| meta.json      | when each forecast was made and whether it counts, and the totals   |
 
 A day counts towards the score when its forecast was made by the cut-off and every
 method in CORE gave a forecast, so that all are scored on the same half-hours. Late days
 are still shown, marked late. A method added later (TimesFM 2.5, from 7 Dec 2026) is
 scored only over the counted days it has a forecast for, and its `days` says how many.
+
+Every method is scored here, but the site is public, so the files hold only those in PUBLIC
+(public_names.py), under neutral names, and nothing about the models or their inputs.
 """
 
 import json
@@ -32,9 +35,10 @@ from pathlib import Path
 import pandas as pd
 from isem_data import storage
 
+from public_names import OURS, PUBLIC
+
 OUT = Path(__file__).resolve().parent.parent / "src" / "forecasts" / "data" / "live"
 LIVE = Path(os.environ.get("ISEM_LIVE_FORECASTS", "~/Developer/isem-live-forecasts")).expanduser()
-REPOSITORY = "https://github.com/Nabel7/isem-live-forecasts"
 
 CORE = ["chronos2_wind", "lightgbm_wind", "yesterday", "week_average"]  # since the start
 METHODS = ["chronos2_wind", "timesfm25_wind", "lightgbm_wind", "yesterday", "week_average"]
@@ -129,6 +133,20 @@ def score(halfhours: pd.DataFrame, details: list[dict]) -> tuple[pd.DataFrame, p
     return days, scores, status
 
 
+def public_halfhours(table: pd.DataFrame) -> pd.DataFrame:
+    """Only the forecasts the site shows, renamed; ours with its range."""
+    names = {"timestamp_utc": "timestamp_utc", "day": "day", "actual": "actual"}
+    names |= {m: PUBLIC[m] for m in METHODS if m in PUBLIC}
+    names |= {f"{OURS}_{side}": f"{PUBLIC[OURS]}_{side}" for side in ["low", "high"]}
+    return table[list(names)].rename(columns=names)
+
+
+def public_rows(table: pd.DataFrame) -> pd.DataFrame:
+    """Only the rows of the forecasts the site shows, renamed."""
+    shown = table[table["method"].isin(list(PUBLIC))]
+    return shown.assign(method=shown["method"].map(PUBLIC))
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     halfhours, details = read_forecasts(LIVE / "forecasts")
@@ -140,22 +158,24 @@ def main() -> None:
     days, scores, status = score(halfhours, details)
 
     places = {c: 2 for c in halfhours.columns if c not in ("timestamp_utc", "day")}
-    halfhours.round(places).to_csv(
+    public_halfhours(halfhours.round(places)).to_csv(
         OUT / "halfhours.csv", index=False, date_format="%Y-%m-%dT%H:%MZ"
     )
-    days.round({"mae": 2, "inside_range": 3}).to_csv(OUT / "days.csv", index=False)
-    scores.round({"MAE": 2, "inside_range": 3}).to_csv(OUT / "scores.csv", index=False)
+    public_rows(days.round({"mae": 2, "inside_range": 3})).to_csv(OUT / "days.csv", index=False)
+    public_rows(scores.round({"MAE": 2, "inside_range": 3})).to_csv(OUT / "scores.csv", index=False)
 
-    keep = [
-        "day", "made_at_utc", "cutoff_utc", "in_time", "wind_source", "wind_forecast_published_utc",
-        "newest_price_source", "methods_without_forecast",
+    keep = ["day", "made_at_utc", "cutoff_utc", "in_time"]
+    forecasts = [
+        {
+            **{k: d.get(k) for k in keep},
+            "complete": d.get("wind_forecast_published_utc") is not None,  # it had every input
+            "status": status.get(d["day"], "waiting"),
+        }
+        for d in details
     ]
-    forecasts = [{**{k: d.get(k) for k in keep}, "status": status.get(d["day"], "waiting")} for d in details]
     counted = sorted(d for d, s in status.items() if s == "scored")
     meta = {
         "made": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ"),
-        "repository": REPOSITORY,
-        "methods": METHODS,
         "bar": BAR,
         "too_few_days": TOO_FEW_DAYS,
         "days_counted": len(counted),

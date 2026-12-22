@@ -85,7 +85,7 @@ const changeText = Math.abs(change) < 0.5
 const weekSolar = new Set(farms.filter((d) => d.technology === "solar").map((d) => d.unit));
 const weekInfo = new Map(farms.map((d) => [d.unit, d]));
 const baseStart = d3.utcDay.offset(weekStart, -28);
-// Farm-days with a zero meter reading all day and no corrected file are left out.
+// Farm-days that did not pass our data checks are left out.
 const weekLeftOut = farmDaily.filter((d) => d.day >= baseStart && isFlagged(d) && !weekSolar.has(d.unit) && weekInfo.get(d.unit)?.farm_name);
 const farmWeek = d3
   .groups(unflagged(farmDaily).filter((d) => !weekSolar.has(d.unit) && weekInfo.get(d.unit)?.farm_name && d.day >= baseStart), (d) => weekInfo.get(d.unit).farm_id)
@@ -196,7 +196,7 @@ worseThanUsual.length
   </div>
     </div>
   </div>
-  <p class="muted" style="margin-top: 0.9rem;">Named wind farms only.${weekLeftOut.length ? ` We leave out ${farmDays(weekLeftOut.length)} in these tables (the week and the four weeks before it) when a farm's meter read zero all day and SEMO's corrected file isn't available.` : ""} A farm turned down much more than usual may be behind a grid outage or new constraint nearby; open its page to see when in the day it was held down.</p>
+  <p class="muted" style="margin-top: 0.9rem;">Named wind farms only.${weekLeftOut.length ? ` We leave out ${farmDays(weekLeftOut.length)} in these tables that didn't pass our data checks.` : ""} A farm turned down much more than usual may be behind a grid outage or new constraint nearby; open its page to see when in the day it was held down.</p>
 </div>
 
 <div class="hatch" style="margin-top: clamp(2.5rem, 5vw, 4rem);"></div>
@@ -324,7 +324,7 @@ ${worstDays.length ? Inputs.table(worstDays, {
   select: false,
   maxWidth: "100%"
 }) : html`<p class="muted">No day this month can be listed yet.</p>`}
-      <p class="muted" style="margin: 0.6rem 0 0;">${worstSkipped ? `${worstSkipped} day${worstSkipped === 1 ? "" : "s"} left out: partial, or too much of that day's loss rests on farm meters that read zero all day. ` : ""}"% down" is the share of available wind turned down, "GWh" the energy lost, and "Cause" whichever of constraint or curtailment lost more.</p>
+      <p class="muted" style="margin: 0.6rem 0 0;">${worstSkipped ? `${worstSkipped} day${worstSkipped === 1 ? "" : "s"} left out: the data was partial or didn't pass our checks. ` : ""}"% down" is the share of available wind turned down, "GWh" the energy lost, and "Cause" whichever of constraint or curtailment lost more.</p>
     </div>
   </div>
   <div class="grid grid-cols-3">
@@ -465,5 +465,5 @@ Inputs.table(topFarms, {
 ```
 
   </div>
-  <p class="muted" style="margin-top: 0.9rem;">${monthName(month)}. Company: the supplier that sells the farm's output.${monthLeftOut ? ` We leave out ${farmDays(monthLeftOut)} this month when a farm's meter read zero all day and SEMO's corrected file isn't available.` : ""}</p>
+  <p class="muted" style="margin-top: 0.9rem;">${monthName(month)}. Company: the supplier that sells the farm's output.${monthLeftOut ? ` We leave out ${farmDays(monthLeftOut)} this month that didn't pass our data checks.` : ""}</p>
 </div>

@@ -400,7 +400,7 @@ Plot.legend({
 
 <div class="note" style="margin-top: 2rem;">
 
-**About this map.** The forecast comes from [Open-Meteo](https://open-meteo.com/), which combines national weather models, for a grid of 320 points over the island and the seas around it, each about 30 km apart, reaching about 500 km out into the Atlantic so you can see weather on its way in. Your browser fetches it when you open the page and keeps it for 30 minutes. The colours between points are blended smoothly, so small features such as a single hill or valley don't show. Wind speeds for turbines are typical values: each model of turbine differs. Farm positions come from OpenStreetMap, matched to SEMO's unit names. The island's outline is from [Natural Earth](https://www.naturalearthdata.com/).
+**About this map.** The forecast comes from [Open-Meteo](https://open-meteo.com/), which combines national weather models. The colours are blended smoothly, so small features such as a single hill or valley don't show. Wind speeds for turbines are typical values: each model of turbine differs. Farm positions © OpenStreetMap contributors. The island's outline is from [Natural Earth](https://www.naturalearthdata.com/).
 
 **Measured wind.** The white labels are real readings from [Met Éireann](https://www.met.ie/)'s weather stations, the latest hour, in m/s. They're measured at 10 metres, where the wind is slower than at a turbine's hub, often by a quarter or more, so expect them to be lower than the colours around them. They show the latest reading whatever hour the slider is on. Northern Ireland's stations aren't included.
 

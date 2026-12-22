@@ -27,23 +27,22 @@ const positions = FileAttachment("generation/dispatch-down/data/farm_locations.c
   <div class="section-head"><h2>Sources</h2></div>
   <div class="card table-scroll" style="padding: 0.4rem 0.9rem;">
 
-| Data | Source | Resolution | History here | Updated |
-|---|---|---|---|---|
-| Day-ahead prices and volumes | SEMOpx auction results, published by SEMO | 30 min | 1 year | Daily |
-| Today's and tomorrow's day-ahead prices | [ENTSO-E Transparency Platform](https://transparency.entsoe.eu), until SEMO's results arrive | 60 min | Until SEMO publishes | Daily |
-| Wind output, EirGrid wind forecast, demand | EirGrid [Smart Grid Dashboard](https://www.smartgriddashboard.com) | 15 min at source; half-hourly and daily here | 1 year of days, 60 days of half-hours | Daily |
-| Wind farm dispatch instructions, availability, metered output, unit list | SEMO balancing market reports BM-037, BM-101, BM-086, BM-091 | Per instruction, 30 min | Since September 2026 | Daily |
-| Battery availability and metered output | The same SEMO reports, for units listed as battery storage | 30 min | Since September 2026 | Daily |
-| Battery day-ahead orders | Each unit's cleared orders in SEMOpx's day-ahead results | 30 min | 1 year | Daily |
-| Farm names | SEMO's published lists of registered units | Per unit | Current | Now and then |
-| Farm positions | [OpenStreetMap](https://www.openstreetmap.org) | Per farm | Current | Now and then |
-| Island outline (maps) | [Natural Earth](https://www.naturalearthdata.com) 1:10m land, simplified (public domain) | About 400 m | Current | Rarely |
-| Dispatch down since 2016 | EirGrid's [dispatch down summary report](https://www.eirgrid.ie/sites/default/files/publications/DD-Summary-Report-V24.xlsx) (V24) | Monthly | Since January 2016 | When EirGrid publishes, about six weeks after each month |
-| Wind index for the weather adjustment | ERA5 reanalysis (Copernicus Climate Change Service) via [Open-Meteo](https://open-meteo.com) (CC BY 4.0) | Hourly, 12 points | Since 2000 | With each new EirGrid report |
-| EirGrid's wind forecast, every version (EirGrid's wind forecast, Price forecasts) | SEMO report BM-012, per-farm forecasts, about four versions a day, added up for the island | 15 min | Since August 2026 | Daily |
-| Price forecasts | Open Power Lab's model, on the data above | 30 min | Since November 2025 | Daily |
-| Measured wind (Wind map) | [Met Éireann](https://www.met.ie/) weather stations, fetched by your browser; Met Éireann data are published under CC BY 4.0 | Hourly, 10 m above ground | Latest reading | Every 10 minutes |
-| Wind forecast (Wind map) | [Open-Meteo](https://open-meteo.com), fetched by your browser; "Weather data by Open-Meteo.com" (CC BY 4.0) | Hourly, about 30 km grid | Next 3 days | Each visit |
+| Data | Source | Updated |
+|---|---|---|
+| Day-ahead prices and volumes | SEMOpx auction results, published by SEMO | Daily |
+| Today's and tomorrow's day-ahead prices | [ENTSO-E Transparency Platform](https://transparency.entsoe.eu), until SEMO's results arrive | Daily |
+| Imbalance prices | SEMO, read live | Every five minutes |
+| Wind output, EirGrid wind forecast, demand | EirGrid [Smart Grid Dashboard](https://www.smartgriddashboard.com) and SEMO | Daily |
+| Dispatch down by farm | Open Power Lab estimates, from SEMO market data | Daily |
+| Batteries | Open Power Lab analysis of SEMO and SEMOpx market data | Daily |
+| Price forecasts | Open Power Lab | Daily |
+| Dispatch down since 2016 | EirGrid's [dispatch down summary report](https://www.eirgrid.ie/sites/default/files/publications/DD-Summary-Report-V24.xlsx) (V24) | When EirGrid publishes |
+| Weather adjustment | Open Power Lab, using ERA5 reanalysis (Copernicus Climate Change Service) via [Open-Meteo](https://open-meteo.com) (CC BY 4.0) | With each EirGrid report |
+| Farm names | SEMO's published lists of registered units | Now and then |
+| Farm positions | [OpenStreetMap](https://www.openstreetmap.org) | Now and then |
+| Island outline (maps) | [Natural Earth](https://www.naturalearthdata.com) (public domain) | Rarely |
+| Measured wind (Wind map) | [Met Éireann](https://www.met.ie/) weather stations, fetched by your browser; Met Éireann data are published under CC BY 4.0 | Every 10 minutes |
+| Wind forecast (Wind map) | [Open-Meteo](https://open-meteo.com), fetched by your browser; "Weather data by Open-Meteo.com" (CC BY 4.0) | Each visit |
 
   </div>
   <p class="muted" style="margin-top: 0.6rem;">Refreshed as each source publishes.</p>

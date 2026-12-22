@@ -62,16 +62,16 @@ const dayKey = (d) => (d instanceof Date ? d.toISOString().slice(0, 10) : String
 const clock = (t) => t.toLocaleTimeString("en-IE", {timeZone: "Europe/Dublin", hour: "2-digit", minute: "2-digit"});
 const target = dayKey(d3.max(live, (d) => d.day));
 const tomorrow = live.filter((d) => dayKey(d.day) === target);
-const fAvg = d3.mean(tomorrow, (d) => d.chronos2_wind);
-const cheapest = d3.least(tomorrow, (d) => d.chronos2_wind);
-const dearest = d3.greatest(tomorrow, (d) => d.chronos2_wind);
+const fAvg = d3.mean(tomorrow, (d) => d.ours);
+const cheapest = d3.least(tomorrow, (d) => d.ours);
+const dearest = d3.greatest(tomorrow, (d) => d.ours);
 const from = d3.utcDay.offset(tomorrow[0].timestamp_utc, -4);
 const lastSemo = d3.max(recent, (r) => r.timestamp_utc);
 const past = [
   ...recent.filter((d) => d.timestamp_utc >= from).map((d) => ({t: d.timestamp_utc, price: d.price})),
   ...ahead.filter((d) => d.timestamp_utc > lastSemo && d.timestamp_utc < tomorrow[0].timestamp_utc).map((d) => ({t: d.timestamp_utc, price: d.price}))
 ];
-const ours = liveScores.find((d) => d.method === "chronos2_wind");
+const ours = liveScores.find((d) => d.method === "ours");
 const naive = liveScores.find((d) => d.method === "yesterday");
 const targetLabel = new Date(`${target}T12:00Z`).toLocaleDateString("en-IE", {weekday: "long", day: "numeric", month: "long", timeZone: "UTC"});
 
@@ -165,7 +165,7 @@ const newsDay = (k) => new Date(`${k}T00:00Z`).toLocaleDateString("en-IE", {day:
     <h2>The grid turned away <span class="hl">${percent(last12.reported)}</span> of Irish wind: about ${d3.format(",.0f")(lost12)} GWh.</h2>
     <p>That's wind that was there to be generated but was held back, because the local grid was full or the island couldn't take more. With normal weather it would have been ${percent(last12.adjusted)}: most of the recent rise is the wind, not the grid. Every farm has its own page.</p>
     ${farmSearch}
-    <p class="story-links"><a href="./generation/dispatch-down/">This week</a> · <a href="./generation/dispatch-down/history">Ten years</a> · <a href="./generation/dispatch-down/map">Farm map</a> · <a href="./generation/dispatch-down/methods">How we measure it</a></p>
+    <p class="story-links"><a href="./generation/dispatch-down/">This week</a> · <a href="./generation/dispatch-down/history">Ten years</a> · <a href="./generation/dispatch-down/map">Farm map</a> · <a href="./generation/dispatch-down/methods">Definitions and accuracy</a></p>
   </div>
   <div class="story-chart">
     ${resize((width) => Plot.plot({ariaLabel: "Line chart: share of Irish wind turned down, 12-month average, and the same with normal wind",
@@ -193,7 +193,7 @@ const newsDay = (k) => new Date(`${k}T00:00Z`).toLocaleDateString("en-IE", {day:
     <div>
       <span class="label">Day-ahead forecast · ${targetLabel}</span>
       <span class="value">${eurMwh(fAvg)}<small>/MWh average</small></span>
-      <span class="sub">Lowest ${eurMwh(cheapest.chronos2_wind)} at ${clock(cheapest.timestamp_utc)} · highest ${eurMwh(dearest.chronos2_wind)} at ${clock(dearest.timestamp_utc)}</span>
+      <span class="sub">Lowest ${eurMwh(cheapest.ours)} at ${clock(cheapest.timestamp_utc)} · highest ${eurMwh(dearest.ours)} at ${clock(dearest.timestamp_utc)}</span>
     </div>
     <span class="label legend"><span>${key("var(--ink)")}Cleared price</span> <span>${key("var(--brand)")}Our forecast, likely range shaded</span> <a href="./forecasts/prices">Forecasts →</a></span>
   </div>
@@ -205,10 +205,10 @@ const newsDay = (k) => new Date(`${k}T00:00Z`).toLocaleDateString("en-IE", {day:
     marks: [
       Plot.ruleX([tomorrow[0].timestamp_utc], {stroke: "var(--line-strong)", strokeDasharray: "2 3"}),
       Plot.text([tomorrow[0].timestamp_utc], {x: (d) => d, frameAnchor: "top", dx: 6, text: () => "Forecast", textAnchor: "start", fill: "var(--brand)"}),
-      Plot.areaY(tomorrow, {x: "timestamp_utc", y1: "chronos2_wind_low", y2: "chronos2_wind_high", fill: "var(--brand)", fillOpacity: 0.1, curve: "step-after"}),
+      Plot.areaY(tomorrow, {x: "timestamp_utc", y1: "ours_low", y2: "ours_high", fill: "var(--brand)", fillOpacity: 0.1, curve: "step-after"}),
       Plot.lineY(past, {x: "t", y: "price", stroke: "var(--ink)", strokeWidth: 1.3, curve: "step-after"}),
-      Plot.lineY(tomorrow, {x: "timestamp_utc", y: "chronos2_wind", stroke: "var(--brand)", strokeWidth: 2, curve: "step-after"}),
-      Plot.tip([...past.map((d) => ({...d, kind: "Cleared"})), ...tomorrow.map((d) => ({t: d.timestamp_utc, price: d.chronos2_wind, low: d.chronos2_wind_low, high: d.chronos2_wind_high, kind: "Forecast"}))],
+      Plot.lineY(tomorrow, {x: "timestamp_utc", y: "ours", stroke: "var(--brand)", strokeWidth: 2, curve: "step-after"}),
+      Plot.tip([...past.map((d) => ({...d, kind: "Cleared"})), ...tomorrow.map((d) => ({t: d.timestamp_utc, price: d.ours, low: d.ours_low, high: d.ours_high, kind: "Forecast"}))],
         Plot.pointerX({x: "t", y: "price", title: (d) => `${d.t.toLocaleString("en-IE", {timeZone: "Europe/Dublin", weekday: "short", hour: "2-digit", minute: "2-digit"})}\n${d.kind} ${eurMwh(d.price)}${d.low != null ? `\nRange ${eurMwh(d.low)} – ${eurMwh(d.high)}` : ""}`}))
     ]
   }))}
@@ -285,7 +285,7 @@ const newsDay = (k) => new Date(`${k}T00:00Z`).toLocaleDateString("en-IE", {day:
       <a href="./generation/dispatch-down/history">Since 2016</a>
       <a href="./generation/dispatch-down/farms/">Wind farms</a>
       <a href="./generation/dispatch-down/map">Farm map</a>
-      <a href="./generation/dispatch-down/methods">Methodology</a>
+      <a href="./generation/dispatch-down/methods">Definitions and accuracy</a>
     </div>
     <div>
       <p class="label">Forecasts and tools</p>
