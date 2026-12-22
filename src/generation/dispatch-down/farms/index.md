@@ -11,11 +11,10 @@ title: Farms
 ```js
 import "../../../components/shell.js";
 import {REGION_NAMES, monthName, percent, energy, euros} from "../../../components/format.js";
-import {isFlagged, farmDays} from "../../../components/flags.js";
+import {farmDays} from "../../../components/flags.js";
 
 const farmList = FileAttachment("../data/farms.csv").csv({typed: true});
 const farmMonthly = FileAttachment("../data/farm_monthly.csv").csv({typed: true});
-const farmDaily = FileAttachment("../data/farm_daily.csv").csv({typed: true});
 ```
 
 ```js
@@ -32,11 +31,10 @@ const period = Generators.input(periodInput);
 // One row per farm: its units added together (e.g. phases), for the chosen period.
 // Days that did not pass our data checks are left out.
 const unitInfo = new Map(farmList.map((d) => [d.unit, d]));
-const inPeriod = (d) => !period || (d.day.getUTCFullYear() === period.getUTCFullYear() && d.day.getUTCMonth() === period.getUTCMonth());
-const periodDays = farmDaily.filter(inPeriod);
-const rows = periodDays.filter((d) => !isFlagged(d));
-const leftOutDays = periodDays.length - rows.length;
-const leftOutFarms = new Set(periodDays.filter(isFlagged).map((d) => unitInfo.get(d.unit).farm_id)).size;
+const periodRows = farmMonthly.filter((d) => !period || +d.month === +period);
+const rows = periodRows.filter((d) => d.days > 0);
+const leftOutDays = d3.sum(periodRows, (d) => d.left_out);
+const leftOutFarms = new Set(periodRows.filter((d) => d.left_out > 0).map((d) => unitInfo.get(d.unit).farm_id)).size;
 // Under about 10 MWh available (made plus lost) is too little for a meaningful %.
 const SMALL_MWH = 10;
 const farms = d3

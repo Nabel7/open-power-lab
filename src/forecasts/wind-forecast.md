@@ -23,7 +23,9 @@ const worst = d3.greatest(days, (d) => d.mae_mw);
 ```
 
 ```js
-const dayInput = Inputs.select(days, {format: (d) => `${d3.utcFormat("%a %-d %b %Y")(d.day)}  ·  missed by ${mw(d.mae_mw)}`, value: days[0]});
+// The picker offers the latest 30 days and the worst one.
+const shownDays = new Set(halfhours.map((d) => +d.day));
+const dayInput = Inputs.select(days.filter((d) => shownDays.has(+d.day)), {format: (d) => `${d3.utcFormat("%a %-d %b %Y")(d.day)}  ·  missed by ${mw(d.mae_mw)}`, value: days[0]});
 const chosen = Generators.input(dayInput);
 
 // A shortcut to the day the day-ahead forecast missed by most.

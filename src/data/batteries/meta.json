@@ -5,5 +5,151 @@
   "orders_first_utc": "2025-11-06T23:00Z",
   "orders_last_utc": "2026-11-12T22:30Z",
   "batteries": 27,
-  "size_mw": 1046.0
+  "size_mw": 1046.0,
+  "by_hour": [
+    {
+      "hour": 0,
+      "discharging_mw": 1.0,
+      "charging_mw": 55.93,
+      "price": 199.89
+    },
+    {
+      "hour": 1,
+      "discharging_mw": 0.26,
+      "charging_mw": 81.7,
+      "price": 190.59
+    },
+    {
+      "hour": 2,
+      "discharging_mw": 0.88,
+      "charging_mw": 89.74,
+      "price": 196.18
+    },
+    {
+      "hour": 3,
+      "discharging_mw": 0.23,
+      "charging_mw": 97.17,
+      "price": 189.47
+    },
+    {
+      "hour": 4,
+      "discharging_mw": 0.56,
+      "charging_mw": 85.05,
+      "price": 185.02
+    },
+    {
+      "hour": 5,
+      "discharging_mw": 1.33,
+      "charging_mw": 47.29,
+      "price": 190.66
+    },
+    {
+      "hour": 6,
+      "discharging_mw": 4.6,
+      "charging_mw": 20.61,
+      "price": 217.39
+    },
+    {
+      "hour": 7,
+      "discharging_mw": 63.84,
+      "charging_mw": 10.66,
+      "price": 253.21
+    },
+    {
+      "hour": 8,
+      "discharging_mw": 86.51,
+      "charging_mw": 6.45,
+      "price": 262.53
+    },
+    {
+      "hour": 9,
+      "discharging_mw": 30.11,
+      "charging_mw": 7.81,
+      "price": 252.6
+    },
+    {
+      "hour": 10,
+      "discharging_mw": 7.44,
+      "charging_mw": 14.63,
+      "price": 226.41
+    },
+    {
+      "hour": 11,
+      "discharging_mw": 2.46,
+      "charging_mw": 63.28,
+      "price": 200.23
+    },
+    {
+      "hour": 12,
+      "discharging_mw": 0.83,
+      "charging_mw": 96.04,
+      "price": 191.28
+    },
+    {
+      "hour": 13,
+      "discharging_mw": 0.55,
+      "charging_mw": 113.3,
+      "price": 186.33
+    },
+    {
+      "hour": 14,
+      "discharging_mw": 1.11,
+      "charging_mw": 88.57,
+      "price": 192.14
+    },
+    {
+      "hour": 15,
+      "discharging_mw": 2.42,
+      "charging_mw": 34.97,
+      "price": 211.3
+    },
+    {
+      "hour": 16,
+      "discharging_mw": 27.22,
+      "charging_mw": 10.07,
+      "price": 245.32
+    },
+    {
+      "hour": 17,
+      "discharging_mw": 113.9,
+      "charging_mw": 6.51,
+      "price": 279.78
+    },
+    {
+      "hour": 18,
+      "discharging_mw": 192.54,
+      "charging_mw": 4.83,
+      "price": 298.27
+    },
+    {
+      "hour": 19,
+      "discharging_mw": 141.48,
+      "charging_mw": 5.53,
+      "price": 294.33
+    },
+    {
+      "hour": 20,
+      "discharging_mw": 70.7,
+      "charging_mw": 7.81,
+      "price": 276.41
+    },
+    {
+      "hour": 21,
+      "discharging_mw": 16.1,
+      "charging_mw": 14.14,
+      "price": 254.45
+    },
+    {
+      "hour": 22,
+      "discharging_mw": 4.01,
+      "charging_mw": 28.65,
+      "price": 218.51
+    },
+    {
+      "hour": 23,
+      "discharging_mw": 3.17,
+      "charging_mw": 32.34,
+      "price": 211.46
+    }
+  ]
 }

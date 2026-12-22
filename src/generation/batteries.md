@@ -37,14 +37,7 @@ const flows = recent.flatMap((d) => [
 ]);
 
 // By Irish hour of day, over the whole metered period.
-const byHour = d3
-  .rollups(
-    fleet,
-    (v) => ({out: d3.mean(v, (d) => d.discharging_mw), into: d3.mean(v, (d) => d.charging_mw), price: d3.mean(v, (d) => d.price)}),
-    (d) => +clock.format(d.timestamp_utc)
-  )
-  .map(([hour, s]) => ({hour, ...s}))
-  .sort((a, b) => a.hour - b.hour);
+const byHour = meta.by_hour.map((d) => ({hour: d.hour, out: d.discharging_mw, into: d.charging_mw, price: d.price}));
 
 // One row per battery, biggest first.
 const rows = totals

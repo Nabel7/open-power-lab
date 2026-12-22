@@ -4,14 +4,14 @@ title: Dispatch down
 
 ```js
 import "../../components/shell.js";
-import {isFlagged, unflagged, daysNotQuoted, dayKey, farmDays} from "../../components/flags.js";
+import {dayKey, farmDays} from "../../components/flags.js";
 import {COLOURS, REGION_NAMES, monthName, shortMonth as monthChip, dayName, percent, gwh, energy, euros, key, reasonKey, plotStyle, shareDown} from "../../components/format.js";
 
 const monthly = FileAttachment("data/monthly.csv").csv({typed: true});
 const daily = FileAttachment("data/daily.csv").csv({typed: true});
 const farms = FileAttachment("data/farms.csv").csv({typed: true});
 const farmMonthly = FileAttachment("data/farm_monthly.csv").csv({typed: true});
-const farmDaily = FileAttachment("data/farm_daily.csv").csv({typed: true});
+const farmWeekly = FileAttachment("data/farm_week.csv").csv({typed: true});
 const places = FileAttachment("data/farm_locations.csv").csv({typed: true});
 const meta = FileAttachment("data/meta.json").json();
 // The weekly commentary, written by the Dispatch down analyst and merged by hand.
@@ -43,7 +43,6 @@ const constraintShare = all.constraint_mwh / all.lost_mwh;
 
 // Solar farms stay out of the wind figures. SEMO lists them as wind.
 const solar = new Set(farms.filter((d) => d.technology === "solar").map((d) => d.unit));
-const windDaily = farmDaily.filter((d) => !solar.has(d.unit));
 const shortMonth = d3.utcFormat("%B")(month);
 
 // Constraint vs curtailment as one bar, with a colour key underneath.
@@ -71,8 +70,8 @@ const prevPct = shareDown(prevDays);
 const weekLost = d3.sum(weekDays, (d) => d.lost_mwh);
 const weekValue = d3.sum(weekDays, (d) => d.lost_value_eur);
 const weekConstraint = d3.sum(weekDays, (d) => d.constraint_mwh) / weekLost;
-// Days to keep out of "worst day" figures: partial days, and days where farm-days we leave out are a big part of the loss.
-const notQuoted = daysNotQuoted(farmDaily, daily, meta);
+// Days to keep out of "worst day" figures.
+const notQuoted = new Set(meta.not_quoted);
 const quotableWeekDays = weekDays.filter((d) => !notQuoted.has(dayKey(d.day)));
 const worst = d3.greatest(quotableWeekDays.length ? quotableWeekDays : weekDays, (d) => d.dispatch_down_pct);
 const worstReason = worst.constraint_mwh >= worst.curtailment_mwh ? "the local grid was full" : "there was too much wind for the island";
@@ -84,26 +83,23 @@ const changeText = Math.abs(change) < 0.5
 // Each named wind farm over the week, against its own previous four weeks.
 const weekSolar = new Set(farms.filter((d) => d.technology === "solar").map((d) => d.unit));
 const weekInfo = new Map(farms.map((d) => [d.unit, d]));
-const baseStart = d3.utcDay.offset(weekStart, -28);
-// Farm-days that did not pass our data checks are left out.
-const weekLeftOut = farmDaily.filter((d) => d.day >= baseStart && isFlagged(d) && !weekSolar.has(d.unit) && weekInfo.get(d.unit)?.farm_name);
+const weekUnits = farmWeekly.filter((d) => !weekSolar.has(d.unit) && weekInfo.get(d.unit)?.farm_name);
+const weekLeftOut = d3.sum(weekUnits, (d) => d.left_out);
 const farmWeek = d3
-  .groups(unflagged(farmDaily).filter((d) => !weekSolar.has(d.unit) && weekInfo.get(d.unit)?.farm_name && d.day >= baseStart), (d) => weekInfo.get(d.unit).farm_id)
+  .groups(weekUnits, (d) => weekInfo.get(d.unit).farm_id)
   .map(([id, rows]) => {
     const info = weekInfo.get(rows[0].unit);
-    const week = rows.filter(inWeek);
-    const before = rows.filter((d) => d.day < weekStart);
-    const lost = d3.sum(week, (d) => d.lost_mwh);
+    const lost = d3.sum(rows, (d) => d.lost_mwh);
     return {
       id,
       name: info.farm_name,
       region: REGION_NAMES[info.region] ?? "",
       lost,
-      available: lost + d3.sum(week, (d) => d.produced_mwh),
-      pct: shareDown(week),
-      usual: shareDown(before),
-      value: d3.sum(week, (d) => d.lost_value_eur),
-      heldShare: d3.sum(week, (d) => d.held_down_half_hours) / d3.sum(week, (d) => d.half_hours)
+      available: lost + d3.sum(rows, (d) => d.produced_mwh),
+      pct: shareDown(rows),
+      usual: shareDown(rows.map((d) => ({lost_mwh: d.before_lost_mwh, produced_mwh: d.before_produced_mwh}))),
+      value: d3.sum(rows, (d) => d.lost_value_eur),
+      heldShare: d3.sum(rows, (d) => d.held_down_half_hours) / d3.sum(rows, (d) => d.half_hours)
     };
   })
   .filter((d) => d.available > 0);
@@ -196,7 +192,7 @@ worseThanUsual.length
   </div>
     </div>
   </div>
-  <p class="muted" style="margin-top: 0.9rem;">Named wind farms only.${weekLeftOut.length ? ` We leave out ${farmDays(weekLeftOut.length)} in these tables that didn't pass our data checks.` : ""} A farm turned down much more than usual may be behind a grid outage or new constraint nearby; open its page to see when in the day it was held down.</p>
+  <p class="muted" style="margin-top: 0.9rem;">Named wind farms only.${weekLeftOut ? ` We leave out ${farmDays(weekLeftOut)} in these tables that didn't pass our data checks.` : ""} A farm turned down much more than usual may be behind a grid outage or new constraint nearby; open its page to see when in the day it was held down.</p>
 </div>
 
 <div class="hatch" style="margin-top: clamp(2.5rem, 5vw, 4rem);"></div>
@@ -246,8 +242,7 @@ const days = daily
     {day: d.day, reason: "Curtailment", gwh: d.curtailment_mwh / 1000}
   ]);
 
-// The five days with the most energy lost this month. Days that are partial, or where farm-days
-// we leave out are a big part of the loss (see daysNotQuoted), are skipped.
+// The five days with the most energy lost this month, without the days we don't quote.
 const monthDays = daily.filter((d) => d.region === "ALL" && sameMonth(d.day));
 const worstDays = monthDays
   .filter((d) => !notQuoted.has(dayKey(d.day)))
@@ -406,9 +401,10 @@ const byMonth = monthly.filter((d) => d.region !== "ALL" && shownMonths.has(+d.m
 ```js
 // This month, one row per farm page (units at the same farm added together).
 const farmInfo = new Map(farms.map((d) => [d.unit, d]));
-const monthLeftOut = farmDaily.filter((d) => sameMonth(d.day) && isFlagged(d) && !solar.has(d.unit) && farmInfo.get(d.unit)?.farm_name && !/^GU_/.test(farmInfo.get(d.unit).farm_name)).length;
+const monthUnits = farmMonthly.filter((d) => sameMonth(d.month) && !solar.has(d.unit));
+const monthLeftOut = d3.sum(monthUnits.filter((d) => farmInfo.get(d.unit)?.farm_name && !/^GU_/.test(farmInfo.get(d.unit).farm_name)), (d) => d.left_out);
 const topFarms = d3
-  .groups(unflagged(farmDaily).filter((d) => sameMonth(d.day) && !solar.has(d.unit)), (d) => farmInfo.get(d.unit)?.farm_id ?? d.unit)
+  .groups(monthUnits.filter((d) => d.days > 0), (d) => farmInfo.get(d.unit)?.farm_id ?? d.unit)
   .map(([id, units]) => {
     const info = units.map((d) => farmInfo.get(d.unit));
     const lost = d3.sum(units, (d) => d.lost_mwh);
