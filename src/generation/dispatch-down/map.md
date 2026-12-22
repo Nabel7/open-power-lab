@@ -168,7 +168,7 @@ Plot.legend({
 ```
 
 <p class="muted">
-${onMap.length} wind farms, ${monthName(month)}. Grey dots lost nothing.${leftOut ? ` We leave out ${farmDays(leftOut)} when a farm's meter read zero all day and SEMO's corrected file isn't available.` : ""}
+${onMap.length} wind farms, ${monthName(month)}. Grey dots lost nothing.${leftOut ? ` We leave out ${farmDays(leftOut)} that didn't pass our data checks.` : ""}
 </p>
 
-<p class="muted">Farm positions © OpenStreetMap contributors. <a href="./methods">Methodology</a></p>
+<p class="muted">Farm positions © OpenStreetMap contributors. <a href="./methods">Definitions and accuracy</a></p>

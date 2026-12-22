@@ -114,5 +114,5 @@ Inputs.table(found, {
 <p class="muted">${farms.length} farms. Multi-phase farms are shown as one. Units with no farm name in SEMO's lists show as "Unnamed unit" with their SEMO code.</p>
 <p class="muted">* Under ${SMALL_MWH} MWh of wind available in the period (energy made plus energy lost): too little output for a meaningful %. "Held down" is the share of half-hours with an instruction to limit output, however small the cut; the next column shows how much energy that cost on average per held-down half-hour.</p>
 ${leftOutDays
-  ? html`<p class="muted">We leave out ${farmDays(leftOutDays)} (${leftOutFarms === 1 ? "1 farm" : `${leftOutFarms} farms`}) when a farm's meter read zero all day and SEMO's corrected file isn't available.</p>`
+  ? html`<p class="muted">We leave out ${farmDays(leftOutDays)} (${leftOutFarms === 1 ? "1 farm" : `${leftOutFarms} farms`}) that didn't pass our data checks.</p>`
   : ""}

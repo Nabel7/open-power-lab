@@ -75,7 +75,7 @@ const ordinal = (n) => {
 </div>
 
 ${leftOut.size
-  ? html`<p class="muted" style="margin: 0 0 1rem;">We leave out ${leftOut.size === 1 ? "1 day" : `${leftOut.size} days`} when this farm's meter read zero all day and SEMO's corrected file isn't available. They are not in the figures, ranking or charts on this page, except the time-of-day chart below.</p>`
+  ? html`<p class="muted" style="margin: 0 0 1rem;">We leave out ${leftOut.size === 1 ? "1 day" : `${leftOut.size} days`} that didn't pass our data checks. They are not in the figures, ranking or charts on this page, except the time-of-day chart below.</p>`
   : ""}
 
 <div class="stats">
@@ -288,7 +288,7 @@ Inputs.table(
       ${farm.capacity_mw ? html`<li>About ${d3.format(",.0f")(farm.capacity_mw)} MW, according to OpenStreetMap</li>` : ""}
       ${farm.units.map((u) => html`<li>${u.semo_name || "No name in SEMO's lists"} <code>${u.unit}</code><br><span class="muted">${u.company} · ${energy(unitLost.get(u.unit) ?? 0)} lost</span></li>`)}
     </ul>`}
-    <p class="muted" style="margin-top: 0.75rem;">${farm.units.length > 1 ? "These market units are matched to the same farm (for example, its phases), so the figures above add them together." : "SEMO's market unit for this farm."} Names are SEMO's own.</p>
+    <p class="muted" style="margin-top: 0.75rem;">${farm.units.length > 1 ? "This farm has more than one market unit (for example, its phases); the figures above cover them all." : "SEMO's market unit for this farm."} Names are SEMO's own.</p>
   </div>
   <div class="card">
     <div class="card-head"><span class="label">Where</span></div>
@@ -299,10 +299,10 @@ Inputs.table(
 
 ```js
 // A small map with just this farm, if we know where it is.
-let farmMap = html`<p>Not placed on the map yet: SEMO's name for it didn't match a wind farm on OpenStreetMap.</p>`;
+let farmMap = html`<p>Not placed on the map yet.</p>`;
 if (farm.lat != null) {
   const box = html`<div class="farm-map"></div>`;
-  farmMap = html`${box}<p class="muted" style="margin-top: 0.5rem;">Position from OpenStreetMap, matched by name. <a href="../map">Open the full map</a></p>`;
+  farmMap = html`${box}<p class="muted" style="margin-top: 0.5rem;">Position © OpenStreetMap contributors. <a href="../map">Open the full map</a></p>`;
   const map = L.map(box, {scrollWheelZoom: false, attributionControl: true}).setView([farm.lat, farm.lon], 9);
   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
@@ -314,4 +314,4 @@ if (farm.lat != null) {
 }
 ```
 
-<p class="muted"><a href="../methods">Methodology</a></p>
+<p class="muted"><a href="../methods">Definitions and accuracy</a></p>

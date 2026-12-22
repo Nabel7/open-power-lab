@@ -1,11 +1,11 @@
 ---
-title: Methodology
+title: Definitions and accuracy
 ---
 
 <div class="page-head">
-  <p class="eyebrow">Methodology</p>
-  <h1>How we measure dispatch down</h1>
-  <p class="lede">Farm-by-farm, half-hourly estimates built from the market operator's unit-level data, and validated against EirGrid's official monthly figures.</p>
+  <p class="eyebrow">Definitions and accuracy</p>
+  <h1>What our dispatch down figures mean, and how close they are</h1>
+  <p class="lede">Our own estimates for every wind farm and every half-hour, checked each month against EirGrid's official figures.</p>
 </div>
 
 ```js
@@ -29,17 +29,13 @@ Wind farms are sometimes instructed by the system operator to produce less than 
 
 <p class="label" style="margin-bottom: 0.8rem;">02</p>
 
-## Approach
+## Our figures
 
-For every wind farm and half-hour, we combine the market operator's dispatch instructions, each unit's available power and its metered output.
+- **Energy lost** is what a farm could have produced but didn't, because it was told to hold back.
+- **Dispatched down %** is that lost energy as a share of everything the wind allowed.
+- **Market value** is the lost energy at day-ahead prices. It isn't the owner's loss, which depends on the farm's contract and any compensation.
 
-- **Energy lost** is the gap between available power and actual output while a constraint or curtailment instruction is in force, net of outages.
-- **Dispatched down %** is energy lost ÷ (energy produced + energy lost): the share of the energy the wind allowed that wasn't produced.
-- **Market value** is energy lost × the day-ahead price in each half-hour, in the farm's zone.
-
-Days and months are Irish clock time.
-
-SEMO publishes each day's meter readings twice: a next-day file, which sometimes shows a farm at zero for the whole day, and a corrected file five days later, which we use as soon as it is out. Where a farm read zero all day while it declared itself available and the corrected file isn't there to fix it (mostly 7 Sep to 16 Oct 2026, plus 6 Nov 2026), we flag the farm-day and leave it out of any figure about a single farm or a single day, such as farm pages, the farms list, the worst farms and the worst days, while island and regional totals stay as they are because the effect there is tiny.
+The figures are our own estimates, built on market operator data. Farm-days that don't pass our data checks are left out of farm-level figures. Days and months are Irish clock time.
 
 </div>
 
@@ -47,7 +43,7 @@ SEMO publishes each day's meter readings twice: a next-day file, which sometimes
 
 <p class="label" style="margin-bottom: 0.8rem;">03</p>
 
-## Validation
+## Accuracy
 
 Each month is checked against EirGrid's official dispatch down figures, published about six weeks after the month ends, over the same days.
 

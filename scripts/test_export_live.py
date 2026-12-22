@@ -67,7 +67,7 @@ def test_a_day_is_scored_once_semo_has_every_half_hour(tmp_path, run):
 
     days, scores, meta = run(prices)
 
-    chronos = scores.set_index("method").loc["chronos2_wind"]
+    chronos = scores.set_index("method").loc["ours"]
     assert chronos["MAE"] == pytest.approx((5 + 45) / 2)  # 100 and 150 against 105
     assert chronos["inside_range"] == pytest.approx(0.5)  # 90-110 holds 105; 140-160 doesn't
     assert chronos["days_beaten"] == 1  # beat the week average (miss 15) on the first day only
@@ -92,7 +92,7 @@ def test_late_and_incomplete_days_are_shown_but_not_counted(tmp_path, run):
     assert not days["counted"].any() and scores.empty
 
 
-def test_a_method_added_later_is_scored_only_on_its_own_days(tmp_path, run):
+def test_a_day_before_a_later_method_still_counts(tmp_path, run):
     folder = tmp_path / "live" / "forecasts"
     before = save_forecast(folder, "2026-12-06", chronos=100.0)  # no TimesFM yet
     after = save_forecast(folder, "2026-12-07", chronos=150.0, timesfm=125.0)
@@ -100,18 +100,18 @@ def test_a_method_added_later_is_scored_only_on_its_own_days(tmp_path, run):
 
     assert meta["days_counted"] == 2  # the day without TimesFM still counts for the rest
     by_method = scores.set_index("method")
-    assert by_method.loc["chronos2_wind", "days"] == 2
-    timesfm = by_method.loc["timesfm25_wind"]
-    assert timesfm["days"] == 1 and timesfm["MAE"] == pytest.approx(20)  # 125 against 105
-    assert timesfm["inside_range"] == 0 and timesfm["days_beaten"] == 0  # the bar missed by 15
+    assert by_method.loc["ours", "days"] == 2
     first = days[days["day"] == "2026-12-06"].set_index("method")
-    assert pd.isna(first.loc["timesfm25_wind", "mae"]) and first["counted"].all()
+    assert first["counted"].all()
 
 
-def test_no_timesfm_day_yet_leaves_it_out_of_the_scores(tmp_path, run):
-    times = save_forecast(tmp_path / "live" / "forecasts", "2026-12-06")
-    _, scores, _ = run(pd.Series(105.0, index=times))
-    assert "timesfm25_wind" not in set(scores["method"]) and len(scores) == 4
+def test_the_public_files_hold_only_the_forecasts_shown(tmp_path, run):
+    times = save_forecast(tmp_path / "live" / "forecasts", "2026-12-07", timesfm=125.0)
+    days, scores, _ = run(pd.Series(105.0, index=times))
+    assert set(scores["method"]) == set(days["method"]) == {"ours", "week_average", "yesterday"}
+    text = "".join(f.read_text() for f in (tmp_path / "out").iterdir()).lower()
+    for name in ["chronos", "timesfm", "lightgbm", "wind", "github"]:
+        assert name not in text
 
 
 def test_no_forecasts_yet_writes_empty_files(run):

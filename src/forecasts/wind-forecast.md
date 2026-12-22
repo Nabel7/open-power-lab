@@ -41,7 +41,7 @@ const theDay = halfhours.filter((d) => +d.day === +chosen.day);
 <div class="page-head">
   <p class="crumbs">Forecasts / EirGrid's wind forecast</p>
   <h1>How good is EirGrid's wind forecast?</h1>
-  <p class="lede">EirGrid forecasts every wind farm's output about four times a day, up to four days ahead, and the market trades on it. Every version is kept, and each is scored against what the farms could have produced, from ${longDay(asDay(meta.first_day))}. The forecast the market had before the day-ahead auction missed by <strong>${mw(meta.day_ahead.mae_mw)}</strong> on average: about ${share(meta.day_ahead.mae_mw)} of the wind available.</p>
+  <p class="lede">EirGrid forecasts every wind farm's output about four times a day, up to four days ahead, and the market trades on it. We score it against what the farms could have produced. The forecast the market had before the day-ahead auction missed by <strong>${mw(meta.day_ahead.mae_mw)}</strong> on average: about ${share(meta.day_ahead.mae_mw)} of the wind available.</p>
   <div class="meta">
     <span>${meta.days} trading days, ${longDay(asDay(meta.first_day))} to ${longDay(asDay(meta.last_day))}</span>
     <span>The market's ${meta.farms} wind farms</span>
@@ -160,31 +160,13 @@ Inputs.table([...monthly].reverse(), {
 </div>
 
 <div class="section">
-  <div class="section-head"><h2>How it's scored</h2></div>
-  <div class="steps">
-    <div class="step">
-      <span class="label"><span>1</span><span>Every version</span></span>
-      <h3>Kept as published</h3>
-      <p>EirGrid revises its forecast for each wind farm about four times a day. We hold every version since August 2026, timestamped as published. Scoring starts on ${longDay(asDay(meta.first_day))}.</p>
-    </div>
-    <div class="step">
-      <span class="label"><span>2</span><span>The truth</span></span>
-      <h3>What the farms could produce</h3>
-      <p>Each forecast is compared with the farms' available power, not with what they produced. Output is lower whenever the grid turns farms down, and that's not the forecast's mistake.</p>
-    </div>
-    <div class="step">
-      <span class="label"><span>3</span><span>The auction's forecast</span></span>
-      <h3>As it stood the day before</h3>
-      <p>The day-ahead auction closes at 11:00 Irish time the day before. Its forecast is the newest version published by ${String(meta.cutoff_hour_utc).padStart(2, "0")}:00 UTC that morning, which covers the day ${meta.day_ahead.hours_ahead_min} to about ${Math.round(meta.day_ahead.hours_ahead_min + 24)} hours ahead.</p>
-    </div>
-    <div class="step">
-      <span class="label"><span>4</span><span>Like with like</span></span>
-      <h3>The same farms on both sides</h3>
-      <p>Only farms with both a forecast and an availability figure are added up: the market's ${meta.farms} wind farms.</p>
-    </div>
+  <div class="note">
+
+**About these scores.** The forecast is compared with the wind power available, not with what was produced, so dispatch down isn't counted as a forecast error. "Day-ahead" is the forecast the market had before the auction closed. For EirGrid's forecast history by farm, [talk to us](mailto:hello@theopenpowerlab.com?subject=Wind%20forecast%20data).
+
   </div>
 </div>
 
 <div class="section">
-  <p class="muted" style="margin-top: 0.6rem;">Updated daily. For how the price moves with this forecast, see <a href="./prices">Price forecasts</a>.</p>
+  <p class="muted" style="margin-top: 0.6rem;">Updated daily. See also our <a href="./prices">day-ahead price forecast</a>.</p>
 </div>

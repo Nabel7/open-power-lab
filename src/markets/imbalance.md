@@ -185,5 +185,5 @@ function closed(rows, field) {
       <p><strong>Why it matters in Ireland.</strong> With so much wind, forecast errors are large, and much of what isn't traded intraday ends up here. A gap between imbalance and day-ahead prices is a direct measure of what a forecast error cost.</p>
     </div>
   </div>
-  <p class="muted" style="margin-top: 0.6rem;">Source: SEMO's imbalance price reports BM-025 (five-minute) and BM-026 (half-hourly), read live from reports.sem-o.com. Net imbalance volume is positive when the system was short. Day-ahead prices from SEMO: its half-hourly results once the day is over, before that its hourly reference prices (EA-025), published the afternoon before.</p>
+  <p class="muted" style="margin-top: 0.6rem;">Source: SEMO, read live. Net imbalance volume is positive when the system was short. Day-ahead prices are SEMO's.</p>
 </div>

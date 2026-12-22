@@ -6,12 +6,14 @@
 // - share-card tags: the page's own title, its address, and the picture
 //   (static/share-card.png, made by scripts/brand/share-card.mjs);
 // - the icon as files (static/, made by scripts/brand/icons.mjs) instead of the drawing written
-//   into the page, which Google can't show beside a search result.
+//   into the page, which Google can't show beside a search result;
+// - no code comments, in the pages or the shared components: Framework publishes them as written.
 //
 // Run with: node scripts/head.mjs   (the site build does this after building)
 
-import {existsSync, readFileSync, writeFileSync} from "node:fs";
+import {existsSync, readdirSync, readFileSync, writeFileSync} from "node:fs";
 import {join} from "node:path";
+import {transformSync} from "esbuild";
 import {SITE_URL, pageUrl, pages} from "./sitemap.mjs";
 
 const SITE = "Open Power Lab";
@@ -53,6 +55,13 @@ export function finishNotFound(html, base = SITE_URL) {
     .replace(/, maximum-scale=1/, "");
 }
 
+// The page's scripts without comments or spare whitespace. Names are left alone, as Framework
+// matches a block's inputs and outputs by name.
+const compact = (code) =>
+  transformSync(code, {minifyWhitespace: true, charset: "utf8", target: "esnext", format: "esm", legalComments: "none"}).code.trim();
+export const withoutComments = (html) =>
+  html.replace(/(<script type="module">)([\s\S]*?)(<\/script>)/g, (_, open, code, close) => open + compact(code) + close);
+
 // The finished head for one page's HTML.
 export function finish(html, file, farms = new Map(), base = SITE_URL) {
   const farm = file.match(/^generation\/dispatch-down\/farms\/([^/]+)\.html$/)?.[1];
@@ -83,9 +92,13 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const files = pages(dist);
   for (const file of files) {
     const path = join(dist, file);
-    writeFileSync(path, finish(readFileSync(path, "utf8"), file, farms));
+    writeFileSync(path, withoutComments(finish(readFileSync(path, "utf8"), file, farms)));
+  }
+  for (const file of readdirSync(join(dist, "_import"), {recursive: true}).filter((f) => f.endsWith(".js"))) {
+    const path = join(dist, "_import", file);
+    writeFileSync(path, compact(readFileSync(path, "utf8")));
   }
   const notFound = join(dist, "404.html");
-  if (existsSync(notFound)) writeFileSync(notFound, finishNotFound(readFileSync(notFound, "utf8")));
+  if (existsSync(notFound)) writeFileSync(notFound, withoutComments(finishNotFound(readFileSync(notFound, "utf8"))));
   console.log(`Finished the head of ${files.length} pages`);
 }

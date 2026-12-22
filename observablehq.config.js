@@ -43,7 +43,7 @@ const MENUS = [
       {title: "Since 2016", path: "/generation/dispatch-down/history", note: "Ten years from EirGrid, adjusted for the weather"},
       {title: "Wind farms", path: "/generation/dispatch-down/farms/", note: "Every farm, with its own page"},
       {title: "Farm map", path: "/generation/dispatch-down/map", note: "Where wind is turned down"},
-      {title: "Methodology", path: "/generation/dispatch-down/methods", note: "How we measure it, validated against EirGrid"}
+      {title: "Definitions and accuracy", path: "/generation/dispatch-down/methods", note: "What the figures mean, checked against EirGrid"}
     ]
   },
   {

@@ -235,7 +235,7 @@ const windStory =
         ]
       })
     )}
-    <p class="muted" style="margin-top: 0.5rem;">${years.at(-1).months < 12 ? `*${thisYear} is January to ${MONTH_NAMES[lastMonth - 1]} only, so it isn't comparable with whole years: compare the same months instead, above. ` : ""}Constraint means the local grid was full; curtailment, that the island as a whole couldn't take more wind. The two adjusted parts are fitted separately.</p>
+    <p class="muted" style="margin-top: 0.5rem;">${years.at(-1).months < 12 ? `*${thisYear} is January to ${MONTH_NAMES[lastMonth - 1]} only, so it isn't comparable with whole years: compare the same months instead, above. ` : ""}Constraint means the local grid was full; curtailment, that the island as a whole couldn't take more wind.</p>
   </div>
   <div class="card" style="margin-top: 0.75rem; padding: 0.4rem 0.9rem;">
 
@@ -270,7 +270,7 @@ Inputs.table(years.slice().reverse(), {
   </div>
   <div class="grid grid-cols-2">
     <div class="card">
-      <div class="card-head"><span class="label">Normal wind by month</span><span class="label">Capacity factor, ERA5 2000–2025</span></div>
+      <div class="card-head"><span class="label">Normal wind by month</span><span class="label">Capacity factor</span></div>
       ${resize((width) =>
         Plot.plot({ariaLabel: "Bar chart: normal wind by month of the year",
           width,
@@ -314,14 +314,13 @@ Inputs.table(years.slice().reverse(), {
 </div>
 
 ```js
-// This site's own estimate for the latest month, from SEMO's data, beside EirGrid's.
 const ours = tracker.find((d) => d.region === region && d.month.getTime() === latest.month.getTime());
 ```
 
 <div class="note" style="margin-top: 2rem;">
 
-**Weather-adjusted.** Each month is restated at normal wind for the time of year, using a reanalysis-based wind index for the island's wind fleet, so a windy or calm year doesn't hide the underlying trend.
+**Weather-adjusted.** Each month is restated at normal wind for the time of year, so a windy or calm year doesn't hide the underlying trend.
 
-**Sources.** Dispatch down: ${html`<a href=${meta.workbook_url}>${meta.workbook}</a>`}, sheet "Wind & Solar Monthly Detailed", wind only. Weather: ERA5 reanalysis (Copernicus Climate Change Service) via [Open-Meteo](https://open-meteo.com/), CC BY 4.0.
+**Sources.** Dispatch down: ${html`<a href=${meta.workbook_url}>${meta.workbook}</a>`}, wind only. Weather: ERA5 reanalysis (Copernicus Climate Change Service) via [Open-Meteo](https://open-meteo.com/), CC BY 4.0.
 
 </div>
