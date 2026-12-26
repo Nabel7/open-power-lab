@@ -1,6 +1,26 @@
 {
-  "updated_utc": "2026-12-19T06:20:00Z",
+  "updated_utc": "2026-12-24T06:20:00Z",
   "items": [
+    {
+      "id": "2026-12-23-macquarie-buys-electroroute",
+      "date": "2026-12-23",
+      "topic": "Market",
+      "headline": "Macquarie agrees to buy Dublin energy trader ElectroRoute from Mitsubishi",
+      "summary": "ElectroRoute sells power contracts, balancing and route-to-market services to wind, solar and flexible generators. Macquarie plans to merge it with Erova Energy. The deal is still subject to closing conditions.",
+      "source": "RTÉ",
+      "url": "https://www.rte.ie/news/business/2026/1223/1603918-energy-trading-firm-electroroute-bought-by-macquarie/",
+      "added_utc": "2026-12-24T06:20:00Z"
+    },
+    {
+      "id": "2026-12-22-cso-wholesale-electricity-prices-november",
+      "date": "2026-12-22",
+      "topic": "Market",
+      "headline": "Wholesale electricity prices up 46.7% in November, CSO says",
+      "summary": "The Central Statistics Office put November wholesale prices 142.2% above a year earlier and 23.3% below the August 2022 peak. It links the rise to oil and gas prices during the Middle East war.",
+      "source": "RTÉ",
+      "url": "https://www.rte.ie/news/business/2026/1222/1603770-cso-wholesale-prices/",
+      "added_utc": "2026-12-23T06:20:00Z"
+    },
     {
       "id": "2026-12-18-celtic-interconnector-q4-2028-grant-extended",
       "date": "2026-12-18",
