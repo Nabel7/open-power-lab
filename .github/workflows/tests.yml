@@ -1,0 +1,72 @@
+# The tests: run on every pull request, and again on main after a merge.
+#
+# A green tick means the calculations still give the answers the tests expect, and that
+# every page builds from the data files saved here. It doesn't mean that new data is right,
+# that a page reads well, or that a claim in the text is true: those need a person.
+
+name: Tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      OBSERVABLE_TELEMETRY_DISABLE: "true"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      # The scripts use isem-data's code (not its data).
+      - uses: actions/checkout@v4
+        with:
+          repository: Nabel7/isem-data
+          path: isem-data
+          token: ${{ secrets.ARCHIVE_TOKEN || github.token }}
+          persist-credentials: false # don't leave the token on disk for later steps
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            isem-data/pyproject.toml
+            scripts/requirements-test.txt
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install
+        run: |
+          pip install -q -e isem-data -r scripts/requirements-test.txt
+          npm ci --no-audit --no-fund
+
+      - name: Python tests
+        run: python -m pytest -q scripts
+
+      - name: JavaScript tests
+        run: node --test scripts/*.test.mjs
+
+      # The live record's files aren't saved here, so make empty ones: the pages need them to build.
+      - name: Build every page
+        run: |
+          ISEM_LIVE_FORECASTS="$RUNNER_TEMP/none" python scripts/export_live.py
+          npx observable build
+          cp -R static/. dist/
+          node scripts/sitemap.mjs
+          node scripts/head.mjs

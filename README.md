@@ -38,6 +38,8 @@ npm run dev           # preview at http://127.0.0.1:3000, reloads as you edit
 npm run build         # build the static site into dist/
 ```
 
+The tests and a full page build run on every pull request (`.github/workflows/tests.yml`). `CLAUDE.md` holds the working rules, and how to run the same checks here.
+
 Observable Framework sends anonymous usage telemetry unless `OBSERVABLE_TELEMETRY_DISABLE=true` is set.
 
 ## Pages

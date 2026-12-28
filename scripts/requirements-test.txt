@@ -1,0 +1,5 @@
+# What the Python tests need besides isem-data. Used by .github/workflows/tests.yml.
+numpy
+openpyxl
+pytest
+statsmodels
